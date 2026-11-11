@@ -9,7 +9,7 @@ const cfg = { ok: true, settings: { whatsapp_number: '966500000001', booking_url
   const b = await chromium.launch({ args: ['--use-gl=swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 860 } });
   let posted = null;
-  await p.route('**/assets/js/config.js', r => r.fulfill({ contentType: 'application/javascript', body: "window.RIHLA_CONFIG={SHEET_API_URL:'https://script.google.com/macros/s/FAKE/exec'}" }));
+  await p.route('**/assets/js/config.js*', r => r.fulfill({ contentType: 'application/javascript', body: "window.RIHLA_CONFIG={SHEET_API_URL:'https://script.google.com/macros/s/FAKE/exec'}" }));
   await p.route('https://script.google.com/**', r => {
     if (r.request().method() === 'POST') { posted = JSON.parse(r.request().postData()); return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, id: posted.lead_id, whatsapp: '966500000002' }) }); }
     r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(cfg) });
@@ -20,7 +20,7 @@ const cfg = { ok: true, settings: { whatsapp_number: '966500000001', booking_url
   const monashTab = await p.evaluate(() => { document.querySelector('[data-type="branch"]').click(); return document.querySelector('#typepanel').textContent.includes('Monash'); });
   await p.evaluate(() => document.getElementById('start').scrollIntoView());
   const c = async (s) => { await p.click(s); await p.waitForTimeout(150); };
-  await c('[data-field="who"][data-id="student"]'); await c('[data-field="stage"][data-id="hs_grad"]'); await c('[data-next]');
+  await c('[data-field="who"][data-id="student"]'); await c('[data-field="stage"][data-id="hs_grad"]'); await c('[data-field="system"][data-id="arabic"]'); await c('[data-next]');
   await c('[data-field="grades"][data-id="90p"]'); await c('[data-field="english"][data-id="ielts6"]'); await c('[data-next]');
   const lawGroup = await p.$('[data-group="law"]');
   await c('[data-group="health"]'); await c('[data-field="majors"][data-id="hl_med"]'); await c('[data-next]');

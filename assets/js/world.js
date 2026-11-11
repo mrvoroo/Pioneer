@@ -12,14 +12,42 @@ function rand(seed) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
-// Riyadh -> Kuala Lumpur, drawn on a globe that faces the camera between the two cities.
-const RUH = [24.71, 46.67], KUL = [2.75, 101.7];
-const GLOBE_R = 2.0, LON0 = 74, LAT0 = 12;
+// The visitor's city -> Kuala Lumpur, drawn on a globe that turns to face the camera between the two cities.
+const KUL = [2.75, 101.7];
+const GLOBE_R = 2.0;
+let LON0 = 74, LAT0 = 12, A, B;
+// Rotate the sphere so the point (lat0, lon0) faces the camera: first around the vertical axis, then tilt.
 function onGlobe(lat, lon, rad = GLOBE_R) {
-  const la = (lat - LAT0) * Math.PI / 180, lo = (lon - LON0) * Math.PI / 180;
-  return new THREE.Vector3(rad * Math.cos(la) * Math.sin(lo), rad * Math.sin(la), rad * Math.cos(la) * Math.cos(lo));
+  const la = lat * Math.PI / 180, lo = (lon - LON0) * Math.PI / 180, t = LAT0 * Math.PI / 180;
+  const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+  return new THREE.Vector3(rad * x, rad * (y * Math.cos(t) - z * Math.sin(t)), rad * (y * Math.sin(t) + z * Math.cos(t)));
 }
-const A = onGlobe(...RUH), B = onGlobe(...KUL);
+function setRoute(lat, lon) {
+  LON0 = (lon + KUL[1]) / 2; LAT0 = (lat + KUL[0]) / 2;
+  A = onGlobe(lat, lon); B = onGlobe(...KUL);
+}
+setRoute(24.71, 46.67);
+
+// Land on a 1.25° grid (Natural Earth via world-atlas, public domain), run-length encoded:
+// a = sea, b = land, c = the Middle East and Malaysia, which are drawn denser and slightly raised.
+const LAND = {"step": 1.25, "lat1": 78, "lon0": -22, "cols": 156, "rle": "b1a28b4a2b2a150b1a39b2a26b5a2b1a30b1a18b3a61b4a22b19a19b6a23b1a60b3a22b19a2b1a21b1a86b2a14b1a3b1a1b31a3b4a94b4a10b3a1b1a1b4a2b37a8b4a1b2a19b1a36b1a2b3a29b4a2b6a1b61a43b13a11b1a9b3a3b3a1b76a2b1a28b1a1b12a143b12a115b7a21b8a2b4a115b5a20b9a2b10a1b108a24b9a2b121a22b10a3b109a2b10a22b11a3b4a1b101a6b4a2b1a23b4a1b6a4b95a8b2a4b3a19b1a1b1a12b4a7b93a14b3a21b3a9b1a2b4a3b94a14b5a22b3a8b5a5b92a16b4a19b8a7b2a1b1a2b97a15b3a21b2a2b3a4b109a1b1a10b2a21b1a3b5a2b110a1b1a10b2a25b1a4b111a2b1a40b113a2b2a36b116a43b31a1b9a3b68a3b1a40b11a1b13a2b2a2b8a4b68a45b8a1b2a2b11a8b7a3b68a4b2a34b10a6b2a3b8a11b5a4b63a1b1a5b4a33b9a5b1a2b3a3b5c2a3c2a5b6a4b61a8b1a36b8a6b1a4b3a1b3a2c1a1c12b5a2b55a1b5a9b1a36b7a7b1a5b1a2b2a3c15b2c1b1a3b52a2b1a2b2a10b2a35b7a10b2a5b2a3c17a4b1c2b49a5b3a8b2a38b2a5b2a1b4a9b1a3c19a1c6b49a4b3a5b4a38b1a3b10a18b1a1c20b47a5b3a2b6a39b13a21c20b47a7b1a1b1a1b2a40b17a18c21b48a7b3a41b20a4b4a8c21b49a6b1a43b23a1b4c29b48a51b28c19a2c8b49a45b1a2b30c19a2c9b47a48b31c7a2c11a3c1a2c5b45a48b32c8a2c10a7c2b47a48b32c8a2c12a2c2a8b41a1b1a46b33c9a2c16a8b1a1b15a1b20a3b1a46b43a1c17a8b14a1b1a2b16a53b43a2c15a11b12a4b11a3b1a54b43a3c13a12b10a7b10a2b2a54b44a2c12a14b8a9b9a11b2a45b44a3c9a16b7a10b10a10b2a45b45a2c8a17b5a14b9a9b1a46b46a2c4a21b4a15b8a56b47a1c1a24b4a15b1a1b7a56b46a6b1a19b4a15b1a2b5a57b47a1b5a20b3a15b1a4b1a10b1a2b1a46b52a20b4a14b1a4b1a9b1a3b1a47b50a24b1a14b1a18b3a46b48a25b2a14b1a12c1a5b1a48b8a4b35a37b1a3c3a9c3a68b31a39b2a2c2a8c2b1a70b29a41b2a1c2a7c2b2a70b28a43b2a1c1a6c3b3a69b27a44b4a4b7a3b3a2b1a60b27a46b3a5b6a4b1a6b2a1b1a55b25a48b4a3b5a3b1a9b1a3b1a6b1a47b23a49b4a6b2a2b1a1b1a3b4a1b2a1b5a7b1a43b23a50b3a12b2a10b7a5b2a43b21a76b1a3b6a1b3a45b22a53b6a20b7a49b21a57b4a1b1a4b1a10b1a1b3a2b2a48b21a63b1a3b1a18b3a46b22a65b1a68b22a73b1a7b1a51b23a6b1a64b5a4b2a51b23a5b2a61b1a2b5a4b3a50b22a5b3a60b9a4b3a50b21a4b5a58b13a2b4a49b20a5b5a58b19a49b18a8b3a58b21a17b1a31b17a7b4a54b26a48b17a7b4a53b28a13b1a34b16a7b3a53b30a47b16a7b3a53b31a46b14a64b32a46b14a65b32a46b13a66b31a47b11a67b31a47b10a68b31a48b8a70b10a3b16a49b7a71b6a9b13a128b2a13b1a2b10a144b11a148b8a149b5a466b3a18b1a135b1a18b2a152b3a153b3a153b1a232b1a862"};
+const landCells = (() => {
+  const flat = [];
+  LAND.rle.replace(/([abc])(\d+)/g, (_, k, n) => { for (let i = 0; i < +n; i++) flat.push(k); return ''; });
+  const C = LAND.cols, sea = (i) => flat[i] === undefined || flat[i] === 'a';
+  // Weighted list: the Middle East and Malaysia are filled densely, coastlines trace the other continents,
+  // and their interiors get only a light scatter, so the map reads at a glance.
+  const pool = [];
+  flat.forEach((k, i) => {
+    if (k === 'a') return;
+    const row = Math.floor(i / C), col = i % C;
+    const cell = [LAND.lat1 - row * LAND.step, LAND.lon0 + col * LAND.step, k === 'c' ? 1 : 0];
+    const coast = (col > 0 && sea(i - 1)) || (col < C - 1 && sea(i + 1)) || sea(i - C) || sea(i + C);
+    const w = k === 'c' ? 9 : coast ? 3 : (i % 3 === 0 ? 1 : 0);
+    for (let j = 0; j < w; j++) pool.push(cell);
+  });
+  return pool;
+})();
 function arcPoint(t) {
   const p = new THREE.Vector3().copy(A).lerp(B, t).normalize();
   return p.multiplyScalar(GLOBE_R + 0.08 + Math.sin(Math.PI * t) * 0.75);
@@ -149,16 +177,21 @@ function buildShape(name, n, r) {
       else ground(i, -2.7, 4.0);
     }
   } else if (name === 'globe') {
-    // The globe with the Riyadh -> Kuala Lumpur route raised above it.
+    // The globe: a dot map of the land with the Middle East and Malaysia picked out, and the route raised above it.
     const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < n; i++) {
       const k = i % 100;
-      if (k < 55) {
+      if (k < 5) {
         const y = 1 - (i / (n - 1)) * 2, rad = Math.sqrt(1 - y * y), th = golden * i;
         set(i, Math.cos(th) * rad * GLOBE_R, y * GLOBE_R, Math.sin(th) * rad * GLOBE_R);
-      } else if (k < 70) {
-        if (r() < 0.5) { const la = (Math.round((r() * 2 - 1) * 5) / 6) * Math.PI / 2, lo = r() * TAU; set(i, GLOBE_R * Math.cos(la) * Math.cos(lo), GLOBE_R * Math.sin(la), GLOBE_R * Math.cos(la) * Math.sin(lo)); }
-        else { const lo = Math.round(r() * 12) / 12 * TAU, la = (r() - 0.5) * Math.PI; set(i, GLOBE_R * Math.cos(la) * Math.cos(lo), GLOBE_R * Math.sin(la), GLOBE_R * Math.cos(la) * Math.sin(lo)); }
+      } else if (k < 64) {
+        const c = landCells[Math.floor(r() * landCells.length)];
+        const p = onGlobe(c[0] + (r() - 0.5) * LAND.step, c[1] + (r() - 0.5) * LAND.step, GLOBE_R * (c[2] ? 1.025 : 1.0));
+        set(i, p.x, p.y, p.z);
+      } else if (k < 68) {
+        // Faint graticule: parallels every 30° and meridians every 30°, turned with the land.
+        const p = r() < 0.5 ? onGlobe(Math.round((r() * 2 - 1) * 2) * 30, r() * 360 - 180) : onGlobe(r() * 180 - 90, Math.round(r() * 12) * 30 - 180);
+        set(i, p.x, p.y, p.z);
       } else if (k < 86) { const p = arcPoint(r()); set(i, p.x + g() * 0.02, p.y + g() * 0.02, p.z + g() * 0.02); }
       else if (k < 94) {
         const c = r() < 0.5 ? A : B, s = c.clone().normalize(), rad = Math.pow(r(), 1.5) * 0.28;
@@ -464,15 +497,26 @@ export function createWorld(canvas, { reduced = false } = {}) {
     rider.op = rider.on ? 1 : 0; placePlane(rider.op * goal.opacity);
     renderer.render(scene, camera);
   };
-  let current = 'towers';
+  let current = 'towers', pendingGlobe = false, originKey = '24.71,46.67';
 
   return {
     morph(name, opts = {}) {
       if (shapes[name] && shapes[name] !== target) { retarget(shapes[name]); current = name; }
+      else if (name === 'globe' && pendingGlobe) { retarget(shapes.globe); }
+      if (name === 'globe') pendingGlobe = false;
       Object.assign(goal, { mode: 'spin', yaw: 0, drive: 0, flipX: 1 }, opts);
       if ('dir' in opts) uniforms.uDir.value = opts.dir;
       rider.on = name === 'globe';
       if (reduced) { uniforms.uProgress.value = 1; renderStatic(); }
+    },
+    // Moves the start of the route to the visitor's city and rebuilds the globe around it.
+    setOrigin(lat, lon) {
+      const key = `${lat},${lon}`;
+      if (key === originKey) return;
+      originKey = key;
+      setRoute(lat, lon);
+      shapes.globe = buildShape('globe', N, rand(101 + SHAPES.indexOf('globe') * 17));
+      if (current === 'globe') { retarget(shapes.globe); if (reduced) renderStatic(); } else pendingGlobe = true;
     },
     drive(v) { goal.drive = v; if (reduced) renderStatic(); },
     fly(t) { rider.t = Math.min(1, Math.max(0, Number(t) || 0)); if (reduced) renderStatic(); },

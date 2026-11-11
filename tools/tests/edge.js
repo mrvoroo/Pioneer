@@ -1,7 +1,7 @@
 // Edge cases around the 3D story: language switching mid-scene, reloads, hash links, resizing,
 // reduced motion, no WebGL, car direction, frantic scrolling, tab hidden/visible.
 const { chromium } = require('playwright');
-const EXPECT = { hero: 'towers', s1: 'school', s2: 'car', s3: 'office', s4: 'globe', s5: 'campus', s6: 'cap', parents: 'shield', team: 'sky', gallery: 'sky', start: 'sky' };
+const EXPECT = { hero: 'towers', s1: 'school', s2: 'car', s3: 'office', s4: 'globe', s5: 'campus', s6: 'cap', accepted: 'cap', parents: 'shield', reviews: 'shield', team: 'sky', gallery: 'sky', start: 'sky' };
 const IDS = Object.keys(EXPECT);
 const URL = (process.env.SITE_URL || 'http://localhost:8080/');
 const fails = []; let checks = 0;
@@ -31,7 +31,7 @@ const goTo = (p, id) => p.evaluate((id) => document.getElementById(id).scrollInt
         ok(s.lang === want && s.dir === (want === 'ar' ? 'rtl' : 'ltr'), `${w} ${start} toggle#${k} on ${id}: lang=${s.lang} dir=${s.dir}`);
         ok(s.centre === id, `${w} ${start} toggle#${k} on ${id}: landed on ${s.centre}`);
         ok(s.scene === s.centre && s.dbg.shape === EXPECT[s.centre], `${w} ${start} toggle#${k} on ${id}: scene=${s.scene} shape=${s.dbg.shape}`);
-        if (w > 860 && !['team', 'gallery', 'start'].includes(id)) ok(Math.sign(s.dbg.goal.x) === (want === 'ar' ? -1 : 1), `${w} ${start} toggle#${k} on ${id}: shape on wrong side x=${s.dbg.goal.x}`);
+        if (w > 860 && !['accepted', 'reviews', 'team', 'gallery', 'start'].includes(id)) ok(Math.sign(s.dbg.goal.x) === (want === 'ar' ? -1 : 1), `${w} ${start} toggle#${k} on ${id}: shape on wrong side x=${s.dbg.goal.x}`);
       }
     }
     const nTriggers = await p.evaluate(() => window.ScrollTrigger.getAll().length);
@@ -100,9 +100,9 @@ const goTo = (p, id) => p.evaluate((id) => document.getElementById(id).scrollInt
     await p.evaluate(async () => { for (let i = 0; i < 120; i++) { scrollBy(0, (Math.random() - 0.3) * 900); await new Promise(r => setTimeout(r, 8)); } });
     await p.waitForTimeout(400);
     let s = await state(p); ok(s.scene === s.centre && s.dbg.shape === EXPECT[s.centre], `${lang} frantic: centre=${s.centre} shape=${s.dbg.shape}`);
-    await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
+    await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); await p.waitForTimeout(400);
     s = await state(p); ok(s.dbg.shape === EXPECT[s.centre || 'start'], `${lang} bottom: centre=${s.centre} shape=${s.dbg.shape}`);
-    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(400);
     s = await state(p); ok(s.scene === 'hero' && s.dbg.shape === 'towers', `${lang} top: scene=${s.scene} shape=${s.dbg.shape}`);
     // Tab hidden then visible.
     await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });

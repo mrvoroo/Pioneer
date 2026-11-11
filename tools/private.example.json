@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "notify_emails": "you@example.com",
+    "wa_signature_ar": "",
+    "wa_signature_en": "",
+    "digest_hour": "9"
+  },
+  "team": {
+    "ahmad": {
+      "email": ""
+    }
+  }
+}

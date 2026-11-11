@@ -14,7 +14,7 @@ async function open(b, { lang = 'ar', api = true, cfg = null, post = 'ok', w = 1
   p.errs = []; p.posts = [];
   p.on('pageerror', e => p.errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|THREE/.test(m.text())) p.errs.push(m.text()); });
-  await p.route('**/assets/js/config.js', r => r.fulfill({ contentType: 'application/javascript', body: `window.RIHLA_CONFIG={SHEET_API_URL:'${api ? API : ''}'}` }));
+  await p.route('**/assets/js/config.js*', r => r.fulfill({ contentType: 'application/javascript', body: `window.RIHLA_CONFIG={SHEET_API_URL:'${api ? API : ''}'}` }));
   await p.route('https://script.google.com/**', async r => {
     const req = r.request();
     if (req.method() === 'POST') {
@@ -146,6 +146,41 @@ async function contact(p, { name = 'Sara Ahmed', phone = '0512345678', email = '
     ok(!p.errs.length, L('errors: ' + p.errs.join(' | ')));
     await p.context().close();
 
+    // F2. "Another city / outside Saudi Arabia" opens a required text field that is sent as city_detail.
+    p = await open(b, { lang }); await toForm(p); await fillTo(p, 5); await contact(p);
+    ok(!(await p.$('input[name="cityOther"]')), L('city field shown before choosing other'));
+    await c(p, '[data-field="city"][data-id="other"]');
+    ok(await p.isVisible('input[name="cityOther"]'), L('city field missing after choosing other'));
+    ok(await p.evaluate(() => document.activeElement && document.activeElement.name === 'cityOther'), L('city field not focused'));
+    await c(p, '[data-next]'); ok(p.posts.length === 0 && (await err(p)).length > 3, L('submits with empty city'));
+    await p.fill('input[name="cityOther"]', 'Cairo, Egypt');
+    await c(p, '[data-field="city"][data-id="riyadh"]'); ok(!(await p.$('input[name="cityOther"]')), L('city field stays after choosing Riyadh'));
+    await c(p, '[data-field="city"][data-id="other"]'); ok(await p.inputValue('input[name="cityOther"]') === 'Cairo, Egypt', L('typed city lost when toggling'));
+    await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
+    ok(p.posts[0].city === 'other' && p.posts[0].city_detail === 'Cairo, Egypt' && /Cairo, Egypt/.test(p.posts[0].labels.city) && p.posts[0].labels_en && /Cairo/.test(p.posts[0].labels_en.city), L('city_detail payload wrong: ' + JSON.stringify([p.posts[0].city, p.posts[0].city_detail, p.posts[0].labels.city])));
+    await p.context().close();
+
+    // F3. "Choose this consultant" on a team card jumps to the form with that consultant already picked;
+    //     the place answer moves the flight in section 4.
+    p = await open(b, { lang });
+    await p.evaluate(() => document.getElementById('team').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    ok((await p.$$('[data-pick]')).length === 3, L('expected 3 consultant buttons'));
+    await c(p, '[data-pick="ashraf"]'); await p.waitForTimeout(900);
+    ok(await p.getAttribute('[data-pick="ashraf"]', 'aria-pressed') === 'true', L('picked card not marked'));
+    ok(/أشرف|Ashraf/.test(await p.textContent('.chosen')), L('form banner missing chosen consultant'));
+    ok(await p.evaluate(() => { const r = document.querySelector('#start .formcard').getBoundingClientRect(); return r.top > -40 && r.top < 200; }), L('did not scroll to the form'));
+    await fillTo(p, 5); await contact(p);
+    ok(await p.getAttribute('[data-field="consultant"][data-id="ashraf"]', 'aria-pressed') === 'true', L('consultant chip not preselected'));
+    await c(p, '[data-field="city"][data-id="egypt"]');
+    ok(/CAI/.test(await p.textContent('[data-route] .route')), L('route did not follow the city answer'));
+    ok(/مصر|Egypt/.test(await p.textContent('[data-heroplace]')), L('hero place did not follow the city answer'));
+    await c(p, '[data-field="consultant"][data-id="asmaa"]');
+    ok(await p.getAttribute('[data-pick="asmaa"]', 'aria-pressed') === 'true' && await p.getAttribute('[data-pick="ashraf"]', 'aria-pressed') === 'false', L('team cards not synced with form choice'));
+    await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
+    ok(p.posts[0].preferred_consultant === 'asmaa' && p.posts[0].city === 'egypt', L('payload consultant/city wrong: ' + p.posts[0].preferred_consultant + ' ' + p.posts[0].city));
+    ok(p.errs.length === 0, L('errors: ' + p.errs.join(' | ')));
+    await p.context().close();
+
     // G. API failure → WhatsApp fallback, then retry succeeds with the same id.
     p = await open(b, { lang, post: 'fail' }); await toForm(p); await fillTo(p, 5, { notSure: true, uni: 'no' }); await contact(p);
     await c(p, '[data-next]'); await p.waitForTimeout(600);
@@ -190,7 +225,7 @@ async function contact(p, { name = 'Sara Ahmed', phone = '0512345678', email = '
     // K. Config API hangs: page still comes up quickly with defaults.
     const t0 = Date.now();
     const ctxH = await b.newContext({ viewport: { width: 1280, height: 860 } }); const ph = await ctxH.newPage();
-    await ph.route('**/assets/js/config.js', r => r.fulfill({ contentType: 'application/javascript', body: `window.RIHLA_CONFIG={SHEET_API_URL:'${API}'}` }));
+    await ph.route('**/assets/js/config.js*', r => r.fulfill({ contentType: 'application/javascript', body: `window.RIHLA_CONFIG={SHEET_API_URL:'${API}'}` }));
     await ph.route('https://script.google.com/**', () => {});
     await ph.addInitScript((l) => { try { localStorage.clear(); localStorage.setItem('rihla_lang', JSON.stringify(l)); } catch (e) {} }, lang);
     await ph.goto(URL, { waitUntil: 'domcontentloaded' }); await ph.waitForSelector('#leadform .step', { timeout: 10000 });

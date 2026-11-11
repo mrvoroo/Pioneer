@@ -4,7 +4,6 @@
 window.RIHLA_DEFAULTS = {
   settings: {
     whatsapp_number: '966590873178',
-    notify_emails: 'ahmad.a.asalia@gmail.com',
     booking_url: '',
     office_map_url: 'https://maps.app.goo.gl/RCoKTTszZ73nSS8E8',
     instagram_url: 'https://www.instagram.com/pioneer4ss_sa/',
@@ -14,22 +13,24 @@ window.RIHLA_DEFAULTS = {
     ga4_id: '',
     meta_pixel_id: '',
     snap_pixel_id: '',
-    response_promise_hours: '24'
+    response_promise_hours: '24',
+    google_rating: '4.9',
+    google_reviews: '14',
   },
 
   texts: {
     brand: { ar: 'الدراسة في ماليزيا', en: 'Study in Malaysia' },
-    brand_sub: { ar: 'مستشارو Pioneer · الرياض', en: 'Pioneer consultants · Riyadh' },
+    brand_sub: { ar: 'مستشارو Pioneer للدراسة في ماليزيا', en: 'Pioneer study-abroad consultants' },
     nav_journey: { ar: 'الرحلة', en: 'The journey' },
     nav_unis: { ar: 'الجامعات', en: 'Universities' },
     nav_parents: { ar: 'لولي الأمر', en: 'For parents' },
     nav_team: { ar: 'فريقك', en: 'Your team' },
-    nav_cta: { ar: 'ابدأ رحلتك', en: 'Start your journey' },
+    nav_cta: { ar: 'استشارة مجانية', en: 'Free consultation' },
     lang_switch: { ar: 'EN', en: 'عربي' },
     loading: { ar: 'نُجهّز رحلتك…', en: 'Preparing your journey…' },
 
-    hero_kicker: { ar: 'مستشارو الدراسة في ماليزيا · Pioneer الرياض', en: 'Study-in-Malaysia advisors · Pioneer Riyadh' },
-    hero_title_a: { ar: 'من مقاعد الدراسة في الرياض…', en: 'From your studies in Riyadh…' },
+    hero_kicker: { ar: 'مستشارو Pioneer · لطلاب الشرق الأوسط الراغبين في الدراسة بماليزيا', en: 'Pioneer consultants · for Middle East students heading to Malaysia' },
+    hero_title_a: { ar: 'من مقاعد الدراسة في {place}…', en: 'From your studies in {place}…' },
     hero_title_b: { ar: 'إلى جامعة عالمية في ماليزيا.', en: 'to a world-class university in Malaysia.' },
     hero_sub: { ar: 'نرافقك خطوة بخطوة: نختار معك التخصص والجامعة المعترف بها، ونُعدّ أوراقك وتأشيرتك، ونستقبلك في المطار. والاستشارة الأولى مجانية.', en: 'We walk with you step by step: the right major and a recognised university, your papers and visa, and a welcome at the airport. The first consultation is free.' },
     hero_cta: { ar: 'احجز استشارتك المجانية', en: 'Book your free consultation' },
@@ -49,9 +50,9 @@ window.RIHLA_DEFAULTS = {
     s1_body: { ar: 'من الطبيعي أن تشعر بالحيرة؛ فالقرار كبير والمعلومات كثيرة ومتضاربة. هذه أسئلة نسمعها كل يوم، ولكلٍّ منها إجابة واضحة.', en: 'Feeling lost is normal. It is a big decision and the information out there is messy. We hear these questions every day, and each one has a clear answer.' },
     s1_q1: { ar: 'أي تخصص يناسبني؟', en: 'Which major suits me?' },
     s1_q2: { ar: 'أي جامعة أختار؟', en: 'Which university should I pick?' },
-    s1_q3: { ar: 'هل ستُعادَل شهادتي في بلدي؟', en: 'Will my degree be recognised back home?' },
+    s1_q3: { ar: 'هل الشهادة معترف بها في بلدي؟', en: 'Will the degree be recognised back home?' },
     s1_q4: { ar: 'ما التكلفة الحقيقية؟', en: 'What is the real cost?' },
-    s1_q5: { ar: 'كيف أُقنع أهلي؟', en: 'How do I convince my parents?' },
+    s1_q5: { ar: 'كيف أُطمئن أهلي؟', en: 'How do I reassure my parents?' },
 
     s2_kicker: { ar: 'المحطة 02 · الطريق إلينا', en: 'Stop 02 · On the way to us' },
     s2_title: { ar: 'استشارة مجانية، بالطريقة التي تناسبك.', en: 'A free consultation, the way that suits you.' },
@@ -70,34 +71,40 @@ window.RIHLA_DEFAULTS = {
     s3_p4t: { ar: 'التأشيرة', en: 'Visa' }, s3_p4: { ar: 'نتابع ملفك لدى EMGS حتى يصدر خطاب الموافقة على التأشيرة (VAL).', en: 'Your file with EMGS until the Visa Approval Letter (VAL) is issued.' },
 
     s4_kicker: { ar: 'المحطة 04 · الإقلاع', en: 'Stop 04 · Take-off' },
-    s4_title: { ar: 'من الرياض إلى كوالالمبور… ولن تكون وحدك.', en: 'Riyadh to Kuala Lumpur… and never on your own.' },
-    s4_body: { ar: 'نحو 8 ساعات من الطيران، وفور وصولك تجد فريق Pioneer في استقبالك.', en: 'About 8 hours in the air, and the Pioneer team is waiting when you land.' },
+    s4_title: { ar: 'من {from} إلى كوالالمبور… ولن تكون وحدك.', en: '{from} to Kuala Lumpur… and never on your own.' },
+    s4_body: { ar: 'نحو {hours} من الطيران، وفور وصولك تجد فريق Pioneer في استقبالك.', en: 'About {hours} in the air, and the Pioneer team is waiting when you land.' },
     s4_i1: { ar: 'استقبال في المطار', en: 'Airport pickup' },
     s4_i2: { ar: 'شريحة اتصال ماليزية', en: 'Malaysian SIM card' },
     s4_i3: { ar: 'المساعدة في إيجاد السكن والتوصيل إليه', en: 'Help finding housing, and a ride there' },
     s4_i4: { ar: 'المساعدة في التسجيل والفحص الطبي', en: 'Help with registration and the medical check' },
     s4_i5: { ar: 'فريق Pioneer في ماليزيا يتابعك طوال دراستك', en: 'The Pioneer team in Malaysia, with you throughout your studies' },
     s4_from: { ar: 'الرياض', en: 'Riyadh' }, s4_to: { ar: 'كوالالمبور', en: 'Kuala Lumpur' },
+    s4_place_note: { ar: 'المسار حسب موقعك التقريبي، ويتغيّر حسب إجابتك عن «أين تقيم حاليًا؟» في النموذج.', en: 'The route follows your approximate location and updates with your answer to “Where do you live now?” in the form.' },
+    hero_place_any: { ar: 'بلدك', en: 'your home country' },
+    t_pick: { ar: 'اختر هذا المستشار', en: 'Choose this consultant' },
+    t_picked: { ar: 'مستشارك المختار', en: 'Your chosen consultant' },
+    f_your_consultant: { ar: 'مستشارك:', en: 'Your consultant:' },
+    f_change: { ar: 'تغيير', en: 'Change' },
 
     s5_kicker: { ar: 'المحطة 05 · الجامعة', en: 'Stop 05 · University' },
     s5_title: { ar: 'أربعة أنواع من الجامعات… أحدها يناسبك.', en: 'Four kinds of university… one of them is yours.' },
-    s5_body: { ar: 'الدراسة باللغة الإنجليزية، والبرامج معتمدة من هيئة المؤهلات الماليزية (MQA). اضغط على النوع لترى الفرق.', en: 'Teaching is in English and programmes are accredited by the Malaysian Qualifications Agency (MQA). Tap a type to see the difference.' },
+    s5_body: { ar: 'أغلب البرامج تُدرَّس باللغة الإنجليزية، وهي معتمدة من هيئة المؤهلات الماليزية (MQA). اضغط على النوع لترى الفرق.', en: 'Most programmes are taught in English and accredited by the Malaysian Qualifications Agency (MQA). Tap a type to see the difference.' },
     s5_f1n: { ar: '56', en: '56th' }, s5_f1: { ar: 'ترتيب جامعة مالايا عالميًا في تصنيف QS لعام 2027', en: "Universiti Malaya's world ranking in QS 2027" },
-    s5_f2n: { ar: '~$6,000', en: '~$6,000' }, s5_f2: { ar: 'متوسط الرسوم السنوية لمرحلة البكالوريوس', en: 'average yearly bachelor tuition' },
-    s5_f3n: { ar: '12', en: '12' }, s5_f3: { ar: 'شهرًا من تصريح Graduate Pass للعمل بعد التخرج', en: 'months of Graduate Pass after you graduate' },
+    s5_f2n: { ar: '~$6,000', en: '~$6,000' }, s5_f2: { ar: 'متوسط الرسوم السنوية للبكالوريوس في الجامعات الحكومية (الخاصة أعلى)', en: 'average yearly bachelor tuition at public universities (private ones cost more)' },
+    s5_f3n: { ar: '12', en: '12' }, s5_f3: { ar: 'شهرًا من تصريح Graduate Pass للعمل بعد التخرج (بشروط)', en: 'months of Graduate Pass after you graduate (conditions apply)' },
     s5_examples: { ar: 'جامعات نتعامل معها', en: 'Universities we work with' },
     s5_cost: { ar: 'التكلفة', en: 'Cost' }, s5_fit: { ar: 'تناسب', en: 'Best for' },
 
     s6_kicker: { ar: 'المحطة 06 · التخرج', en: 'Stop 06 · Graduation' },
     s6_title: { ar: 'تعود بشهادة… وبشخصية جديدة.', en: 'You come back with a degree… and a new you.' },
-    s6_body: { ar: 'شهادة عالمية، ولغة إنجليزية قوية، وتجربة استقلال تظهر في أول مقابلة عمل. ويمكنك البقاء في ماليزيا عامًا بعد التخرج للبحث عن وظيفة من خلال تصريح Graduate Pass.', en: 'A global degree, strong English and the independence that shows in your first job interview. You can also stay a year after graduating to look for work on the Graduate Pass.' },
-    s6_cta: { ar: 'دعنا نرسم رحلتك', en: 'Let us map your journey' },
+    s6_body: { ar: 'شهادة عالمية، ولغة إنجليزية قوية، وتجربة استقلال تظهر في أول مقابلة عمل. ويمكن لخريجي البكالوريوس فأعلى البقاء في ماليزيا حتى عام للبحث عن وظيفة عبر تصريح Graduate Pass وفق شروطه.', en: "A global degree, strong English and the independence that shows in your first job interview. Bachelor's graduates and above can also stay up to a year to look for work on the Graduate Pass, subject to its conditions." },
+    s6_cta: { ar: 'احجز استشارتك المجانية', en: 'Book your free consultation' },
 
     p_kicker: { ar: 'لولي الأمر', en: 'For parents' },
     p_title: { ar: 'أسئلتكم في محلّها، وهذه إجاباتنا.', en: 'Your questions are fair. Here are our answers.' },
     p_body: { ar: 'يمكنكم حضور الاستشارة مع ابنكم أو ابنتكم، في المكتب أو عبر الإنترنت.', en: 'You are welcome to join the consultation with your son or daughter, in the office or online.' },
     p_q1: { ar: 'هل الشهادة معترف بها في بلدي؟', en: 'Will the degree be recognised in my country?' },
-    p_a1: { ar: 'نساعدكم في إجراءات معادلة الشهادة في بلدكم، ونتأكد من أن الجامعة والتخصص معتمدان، وأن جميع الأوراق سليمة ومكتملة قبل التقديم.', en: 'We help you with the degree-equivalency process in your country, and make sure the university and major are accredited and that every document is correct and complete before applying.' },
+    p_a1: { ar: 'قبل التقديم نتحقق من أن الجامعة والتخصص ضمن قائمة الجامعات الموصى بها لدى وزارة التعليم السعودية أو الجهة المختصة في بلدكم، ونتأكد من اكتمال الأوراق، ثم نساعدكم في إجراءات المعادلة بعد التخرج.', en: "Before applying, we check that the university and major are on the Saudi Ministry of Education's recommended list, or your own country's authority, make sure every document is complete, and help with equivalency after graduation." },
     p_q2: { ar: 'هل ماليزيا آمنة لابني أو ابنتي؟', en: 'Is Malaysia safe for my son or daughter?' },
     p_a2: { ar: 'ماليزيا بلد أغلب سكانه مسلمون، والطعام الحلال متوفر في كل مكان، والمساجد موجودة داخل الجامعات. ويستقبل فريق Pioneer الطالب في المطار، ويساعده في إيجاد السكن، ويبقى على تواصل معه.', en: 'A Muslim-majority country with halal food everywhere and mosques on campus. The Pioneer team meets students at the airport, helps with housing and stays in touch.' },
     p_q3: { ar: 'لماذا ماليزيا وليس بريطانيا أو أستراليا؟', en: 'Why Malaysia and not the UK or Australia?' },
@@ -109,14 +116,14 @@ window.RIHLA_DEFAULTS = {
 
     t_kicker: { ar: 'فريقك', en: 'Your team' },
     t_title: { ar: 'مستشارون تعرفهم بالاسم، لا مجرد رقم في مركز اتصال.', en: 'People you know by name, not a call-centre number.' },
-    t_body: { ar: 'مستشارون في مكتب Pioneer بالرياض. اختر المستشار الذي تفضّل أن يتابع معك.', en: 'Consultants at the Pioneer office in Riyadh. Choose who you would like to follow up with you.' },
+    t_body: { ar: 'مستشارونا في مكتب Pioneer بالرياض يتابعون طلابًا من كل دول الشرق الأوسط، حضوريًا أو عبر الإنترنت. اختر المستشار الذي تفضّل أن يتابع معك.', en: 'Our consultants at the Pioneer office in Riyadh guide students from across the Middle East, in person or online. Choose who you would like to follow up with you.' },
     t_whatsapp: { ar: 'واتساب', en: 'WhatsApp' },
 
     f_kicker: { ar: 'ابدأ رحلتك', en: 'Start your journey' },
-    f_title: { ar: 'دقيقتان… ونرسم لك الطريق.', en: 'Two minutes… and we map out your path.' },
-    f_body: { ar: 'أجب عن بضعة أسئلة، وسنتواصل معك لتحديد موعد استشارتك المجانية.', en: 'Answer a few questions and we will get in touch to set up your free consultation.' },
+    f_title: { ar: 'دقيقتان… ويتواصل معك مستشار خلال 24 ساعة.', en: 'Two minutes, and a consultant contacts you within 24 hours.' },
+    f_body: { ar: 'إجاباتك تساعد المستشار على تجهيز خيارات تناسب معدلك وميزانيتك قبل الاستشارة المجانية.', en: 'Your answers help the consultant prepare options for your grades and budget before your free consultation.' },
     f_step: { ar: 'خطوة', en: 'Step' }, f_of: { ar: 'من', en: 'of' },
-    f_next: { ar: 'التالي', en: 'Next' }, f_back: { ar: 'رجوع', en: 'Back' }, f_submit: { ar: 'أرسل وابدأ رحلتي', en: 'Send and start my journey' },
+    f_next: { ar: 'التالي', en: 'Next' }, f_back: { ar: 'رجوع', en: 'Back' }, f_submit: { ar: 'احجز استشارتي المجانية', en: 'Book my free consultation' },
     f_sending: { ar: 'جارٍ الإرسال…', en: 'Sending…' },
     f_q_who: { ar: 'من يملأ النموذج؟', en: 'Who is filling in this form?' },
     f_q_stage: { ar: 'ما مرحلتك الدراسية الحالية؟', en: 'Where are you in your studies?' },
@@ -142,7 +149,7 @@ window.RIHLA_DEFAULTS = {
     f_whatsapp: { ar: 'رقم الواتساب', en: 'WhatsApp number' },
     f_email: { ar: 'البريد الإلكتروني', en: 'Email' },
     f_email_opt: { ar: '(اختياري)', en: '(optional)' },
-    f_q_city: { ar: 'المدينة', en: 'City' },
+    f_q_city: { ar: 'أين تقيم حاليًا؟', en: 'Where do you live now?' },
     f_q_mode: { ar: 'طريقة الاستشارة المفضّلة', en: 'Preferred consultation format' },
     f_q_time: { ar: 'أفضل وقت للتواصل معك', en: 'Best time to call' },
     f_q_consultant: { ar: 'من تفضّل أن يتابع معك؟', en: 'Who would you like to follow up with you?' },
@@ -160,8 +167,8 @@ window.RIHLA_DEFAULTS = {
     f_selected: { ar: 'اخترت', en: 'Selected' },
 
     ok_title: { ar: 'وصلنا طلبك يا {name}!', en: 'We have your request, {name}!' },
-    ok_body: { ar: 'رقم طلبك {id}. سنتواصل معك خلال {hours} ساعة لتحديد موعد استشارتك المجانية.', en: 'Your request number is {id}. We will contact you within {hours} hours to set up your free consultation.' },
-    ok_book: { ar: 'احجز موعدك الآن', en: 'Book your slot now' },
+    ok_body: { ar: 'رقم طلبك {id}. سيتواصل معك أحد مستشارينا خلال {hours} ساعة لتحديد موعد استشارتك المجانية. وللاستفادة منها، جهّز صورة من آخر شهادة دراسية.', en: 'Your request number is {id}. A consultant will contact you within {hours} hours to set up your free consultation. To make the most of it, have a copy of your latest transcript ready.' },
+    ok_book: { ar: 'احجز موعدك', en: 'Book your slot' },
     ok_wa: { ar: 'تابع معنا عبر واتساب', en: 'Continue on WhatsApp' },
     ok_summary: { ar: 'ملخص اختياراتك', en: 'Your choices' },
     ok_preview: { ar: 'وضع المعاينة: النموذج غير مرتبط بقاعدة البيانات بعد، ولم تُحفظ البيانات.', en: 'Preview mode: the form is not connected to the database yet, so nothing was saved.' },
@@ -172,7 +179,7 @@ window.RIHLA_DEFAULTS = {
     footer_address: { ar: 'طريق الملك فهد، العليا، مقابل مكتبة الملك فهد، مبنى 685، الدور الميزانين، مكتب 1', en: 'King Fahd Rd, Al Olaya, opposite King Fahd Library, Building 685, Mezzanine, Office 1' },
     footer_hours: { ar: 'الأحد–الخميس 9 ص – 5 م · السبت 10 ص – 3 م', en: 'Sun–Thu 9 AM – 5 PM · Sat 10 AM – 3 PM' },
     footer_map: { ar: 'افتح الموقع على الخريطة', en: 'Open in Maps' },
-    footer_note: { ar: 'موقع مستشاري Pioneer للخدمات التعليمية في الرياض.', en: 'Site of the Pioneer Education Services consultants in Riyadh.' },
+    footer_note: { ar: 'موقع مستشاري Pioneer للخدمات التعليمية، لطلاب الشرق الأوسط الراغبين في الدراسة بماليزيا.', en: 'Site of the Pioneer Education Services consultants, for Middle East students heading to Malaysia.' },
     footer_privacy: { ar: 'سياسة الخصوصية', en: 'Privacy policy' },
 
     privacy_title: { ar: 'سياسة الخصوصية', en: 'Privacy policy' },
@@ -186,6 +193,26 @@ window.RIHLA_DEFAULTS = {
     g_note: { ar: 'صور من Pioneer للخدمات التعليمية · اضغط على أي صورة لتكبيرها', en: 'Photos from Pioneer Education Services · tap any photo to enlarge it' },
     nav_gallery: { ar: 'صور طلابنا', en: 'Our students' },
     g_close: { ar: 'إغلاق', en: 'Close' },
+    a_kicker: { ar: 'قُبلوا وبدأت رحلتهم', en: 'Accepted, and on their way' },
+    a_title: { ar: 'طلاب حقيقيون… قُبلوا في جامعات ماليزيا.', en: 'Real students, accepted to Malaysian universities.' },
+    a_body: { ar: 'كل بطاقة هنا لطالب رافقناه من الاستشارة الأولى حتى خطاب القبول.', en: 'Each card is a student we guided from the first consultation to the offer letter.' },
+    a_all: { ar: 'الكل', en: 'All' },
+    a_stat_students: { ar: 'قبول موثّق معروض هنا', en: 'documented acceptances shown here' },
+    a_stat_unis: { ar: 'جامعات مختلفة', en: 'different universities' },
+    a_stat_visa: { ar: 'تخصصات مختلفة', en: 'different majors' },
+    a_cta: { ar: 'احجز استشارتك المجانية', en: 'Book your free consultation' },
+    a_pause: { ar: 'إيقاف الحركة', en: 'Pause' },
+    a_play: { ar: 'تشغيل الحركة', en: 'Play' },
+    r_kicker: { ar: 'بكلماتهم', en: 'In their words' },
+    r_title: { ar: 'ماذا قال طلابنا وأولياء أمورهم.', en: 'What our students and parents told us.' },
+    r_body: { ar: 'لم نكتبها نحن؛ هذه رسائل وصلت إلى فريق Pioneer بعد رحلة القبول والوصول.', en: 'We did not write these: they are messages the Pioneer team received after admission and arrival.' },
+    r_rating: { ar: 'تقييم مكتب Pioneer في الرياض على خرائط Google', en: 'Pioneer Riyadh office rating on Google Maps' },
+    r_prev: { ar: 'السابق', en: 'Previous' },
+    r_next: { ar: 'التالي', en: 'Next' },
+    r_of: { ar: 'من', en: 'of' },
+    f_city_other: { ar: 'اكتب المدينة أو الدولة', en: 'Type your city or country' },
+    f_err_city: { ar: 'يُرجى كتابة مدينتك أو دولتك.', en: 'Please type your city or country.' },
+    nav_results: { ar: 'قبولات طلابنا', en: 'Our acceptances' },
     consent_yes: { ar: 'موافق', en: 'Agree' }, consent_no: { ar: 'لا شكرًا', en: 'No thanks' }
   },
 
@@ -359,7 +386,16 @@ window.RIHLA_DEFAULTS = {
     { list: 'city', id: 'eastern', ar: 'الدمام والخبر', en: 'Dammam & Khobar' },
     { list: 'city', id: 'qassim', ar: 'القصيم', en: 'Qassim' },
     { list: 'city', id: 'south', ar: 'أبها وخميس مشيط', en: 'Abha & Khamis' },
-    { list: 'city', id: 'other', ar: 'مدينة أخرى أو خارج السعودية', en: 'Another city or outside Saudi Arabia' },
+    { list: 'city', id: 'other_sa', ar: 'مدينة أخرى في السعودية', en: 'Another city in Saudi Arabia' },
+    { list: 'city', id: 'uae', ar: 'الإمارات', en: 'UAE' },
+    { list: 'city', id: 'kuwait', ar: 'الكويت', en: 'Kuwait' },
+    { list: 'city', id: 'qatar', ar: 'قطر', en: 'Qatar' },
+    { list: 'city', id: 'bahrain', ar: 'البحرين', en: 'Bahrain' },
+    { list: 'city', id: 'oman', ar: 'عُمان', en: 'Oman' },
+    { list: 'city', id: 'egypt', ar: 'مصر', en: 'Egypt' },
+    { list: 'city', id: 'jordan', ar: 'الأردن', en: 'Jordan' },
+    { list: 'city', id: 'iraq', ar: 'العراق', en: 'Iraq' },
+    { list: 'city', id: 'other', ar: 'دولة أخرى', en: 'Another country' },
 
     { list: 'mode', id: 'office', ar: 'زيارة المكتب', en: 'Office visit' },
     { list: 'mode', id: 'online', ar: 'اجتماع عبر الإنترنت', en: 'Online meeting' },
@@ -372,8 +408,9 @@ window.RIHLA_DEFAULTS = {
   ],
 
   team: [
-    { id: 'ahmad', name_ar: 'أحمد أحمد', name_en: 'Ahmad Ahmad', role_ar: 'مستشار تعليمي', role_en: 'Education consultant', whatsapp: '966590873178', email: 'ahmad.a.asalia@gmail.com', receives_leads: true },
-    { id: 'asmaa', name_ar: 'أسماء علي', name_en: 'Asmaa Ali', role_ar: 'مستشارة تعليمية', role_en: 'Education consultant', whatsapp: '', email: '', receives_leads: true }
+    { id: 'ahmad', name_ar: 'أحمد أحمد', name_en: 'Ahmad Ahmad', role_ar: 'مستشار تعليمي', role_en: 'Education consultant', whatsapp: '966590873178', receives_leads: true },
+    { id: 'asmaa', name_ar: 'أسماء علي', name_en: 'Asmaa Ali', role_ar: 'مستشارة تعليمية', role_en: 'Education consultant', whatsapp: '', receives_leads: true },
+    { id: 'ashraf', name_ar: 'م. أشرف', name_en: 'Eng. Ashraf', role_ar: 'مستشار تعليمي', role_en: 'Education consultant', whatsapp: '', receives_leads: true }
   ],
 
   /* Real photos from Pioneer's own site. Replace or add links in the sheet's Gallery tab. */
@@ -385,5 +422,29 @@ window.RIHLA_DEFAULTS = {
     { id: 'tournament', src: 'https://pioneer4ss.com/wp-content/uploads/2025/04/3-1.jpg', caption_ar: 'تكريم الفائزين في بطولة الطلاب', caption_en: 'Honouring the winners of a student tournament' },
     { id: 'award', src: 'https://pioneer4ss.com/wp-content/uploads/2025/04/2-1.jpg', caption_ar: 'فريق Pioneer في حفل تكريم', caption_en: 'The Pioneer team at an awards event' },
     { id: 'note', src: 'https://pioneer4ss.com/wp-content/uploads/2025/04/5.jpg', caption_ar: 'رسالة شكر من أحد طلابنا', caption_en: 'A thank-you note from one of our students' }
+  ],
+
+  /* Acceptance posters (real students). Managed in the sheet's Accepted tab. */
+  accepted: [
+    { id: 'fares', src: 'assets/img/accepted/fares.webp', name_en: "FARES WAEL SOBHY MOHAMED", program_en: "BSc (Hons) Computer Science (Cyber Security)", program_ar: "بكالوريوس علوم الحاسب (الأمن السيبراني)", university: 'APU' },
+    { id: 'mohamed-khaled', src: 'assets/img/accepted/mohamed-khaled.webp', name_en: "MOHAMED KHALED MOHYELDIN", program_en: "Bachelor of Civil Engineering with Honours", program_ar: "بكالوريوس الهندسة المدنية", university: 'UTM' },
+    { id: 'mohamed-elsayed', src: 'assets/img/accepted/mohamed-elsayed.webp', name_en: "MOHAMED ELSAYED ATTA GABER", program_en: "Bachelor of Electronic Engineering (Electrical-Mechatronics)", program_ar: "بكالوريوس الهندسة الإلكترونية (كهرباء وميكاترونكس)", university: 'UTeM' },
+    { id: 'marwan', src: 'assets/img/accepted/marwan.webp', name_en: "MARWAN MOHAMED ELSAYED", program_en: "Bachelor of Civil Engineering (Hons)", program_ar: "بكالوريوس الهندسة المدنية", university: 'UTM' },
+    { id: 'mohammed-khaled-m', src: 'assets/img/accepted/mohammed-khaled-m.webp', name_en: "MOHAMMED KHALED MOHAMMED", program_en: "Bachelor of Mechanical Precision Engineering with Honours", program_ar: "بكالوريوس هندسة الميكانيكا الدقيقة", university: 'UTM' },
+    { id: 'husam', src: 'assets/img/accepted/husam.webp', name_en: "HUSAM MOHAMMEDOSAMA", program_en: "Computer Engineering", program_ar: "هندسة الحاسب", university: 'MMU' },
+    { id: 'hossan', src: 'assets/img/accepted/hossan.webp', name_en: "HOSSAN AHMED MOHAMED", program_en: "Bachelor of Mechatronics Engineering Technology with Honours", program_ar: "بكالوريوس تقنية هندسة الميكاترونكس", university: 'UniKL' },
+    { id: 'mohamed-sameh', src: 'assets/img/accepted/mohamed-sameh.webp', name_en: "MOHAMED SAMEH MOHAMED", program_en: "Foundation of Computing Technology", program_ar: "السنة التأسيسية في تقنية الحوسبة", university: 'APU' },
+    { id: 'ibrahim', src: 'assets/img/accepted/ibrahim.webp', name_en: "IBRAHIM HAMED MOHAMEDZAIN", program_en: "Bachelor in Animation (Honours)", program_ar: "بكالوريوس الرسوم المتحركة", university: 'MMU' },
+    { id: 'mohamed-nasreldin', src: 'assets/img/accepted/mohamed-nasreldin.webp', name_en: "MOHAMED NASRELDIN ARBAB", program_en: "Bachelor of Mechanical Engineering with Honours (JB)", program_ar: "بكالوريوس الهندسة الميكانيكية", university: 'UTM' }
+  ],
+
+  /* Messages from students and parents. Managed in the sheet's Testimonials tab. */
+  testimonials: [
+    { id: 'r1', src: 'assets/img/reviews/r1.webp', alt_ar: "رسالة شكر من ولي أمر لفريق Pioneer", alt_en: "A parent's thank-you to the Pioneer team" },
+    { id: 'r2', src: 'assets/img/reviews/r2.webp', alt_ar: "رسالة شكر من طالبة بعد رحلة التقديم والانتظار", alt_en: "A student's thanks after the application journey" },
+    { id: 'r3', src: 'assets/img/reviews/r3.webp', alt_ar: "رسالة شكر من طالب قُبل في جامعة UTM", alt_en: "Thanks from a student accepted to UTM" },
+    { id: 'r4', src: 'assets/img/reviews/r4.webp', alt_ar: "رسالة شكر من طالب: «حسيت أني في وسط عائلة»", alt_en: "A student: “I felt I was among family”" },
+    { id: 'r5', src: 'assets/img/reviews/r5.webp', alt_ar: "تقييم: الدقة والأمانة والتعامل الطيب", alt_en: "Review: precision, honesty and kindness" },
+    { id: 'r6', src: 'assets/img/reviews/r6.webp', alt_ar: "رسالة شكر وتقدير لفريق Pioneer", alt_en: "A note of thanks to the Pioneer team" }
   ]
 };
