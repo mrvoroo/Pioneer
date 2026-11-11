@@ -1,5 +1,5 @@
 // Rihla Malaysia: page rendering, the scroll story, and the lead form.
-import { createWorld } from './world.js?v=20261111b';
+import { createWorld } from './world.js?v=20261111c';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -506,7 +506,7 @@ function stepHtml(n) {
       <div class="fields">
         <label class="field"><span>${esc(t('f_name'))}</span><input name="name" autocomplete="name" value="${esc(F.name)}" required></label>
         ${F.who === 'parent' ? `<label class="field"><span>${esc(t('f_student_name'))}</span><input name="studentName" value="${esc(F.studentName)}"></label>` : ''}
-        <label class="field"><span>${esc(t('f_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="${esc(t('f_phone_ph'))}" value="${esc(F.phone)}" required></label>
+        <label class="field"><span>${esc(t('f_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="${esc(phonePh())}" value="${esc(F.phone)}" required></label>
         <label class="check"><input type="checkbox" name="waSame" ${F.waSame ? 'checked' : ''}><span>${esc(t('f_wa_same'))}</span></label>
         ${F.waSame ? '' : `<label class="field"><span>${esc(t('f_whatsapp'))}</span><input name="whatsapp" type="tel" inputmode="tel" dir="ltr" value="${esc(F.whatsapp)}"></label>`}
         <label class="field"><span>${esc(t('f_email'))} <small>${esc(t('f_email_opt'))}</small></span><input name="email" type="email" autocomplete="email" dir="ltr" value="${esc(F.email)}"></label>
@@ -592,16 +592,24 @@ function onFormInput(e) {
   save();
 }
 
+// Country calling codes for the countries in the form. A local number (e.g. 050…, 010…) is read in the
+// visitor's country: the one chosen in the form, or the time-zone guess, or Saudi Arabia.
+const DIAL = { sa: '966', ae: '971', kw: '965', qa: '974', bh: '973', om: '968', eg: '20', jo: '962', iq: '964' };
+const TZ_CC = { riyadh: 'sa', dubai: 'ae', kuwait_city: 'kw', doha: 'qa', manama: 'bh', muscat: 'om', cairo: 'eg', amman: 'jo', baghdad: 'iq' };
+const phoneCountry = () => (DIAL[F.country] ? F.country : TZ_CC[tzPlace] || 'sa');
 function normPhone(raw) {
-  const plus = String(raw || '').trim().startsWith('+');
-  let d = String(raw || '').replace(/\D/g, '');
+  const s = String(raw || '').trim(), plus = s.startsWith('+') || s.startsWith('00');
+  let d = s.replace(/\D/g, '');
   if (d.startsWith('00')) d = d.slice(2);
-  if (/^05\d{8}$/.test(d)) return '966' + d.slice(1);
-  if (/^5\d{8}$/.test(d)) return '966' + d;
-  if (/^9665\d{8}$/.test(d)) return d;
-  if ((plus || raw.startsWith('00')) && d.length >= 8 && d.length <= 15) return d;
-  return '';
+  if (plus) return d.length >= 8 && d.length <= 15 ? d : '';
+  // Already written with a known calling code.
+  for (const code of Object.values(DIAL)) if (d.startsWith(code) && d.length >= code.length + 7 && d.length <= 15) return d;
+  const code = DIAL[phoneCountry()];
+  const local = d.replace(/^0/, '');
+  if (code === '966' && !/^5\d{8}$/.test(local)) return '';
+  return local.length >= 7 && local.length <= 11 ? code + local : '';
 }
+const phonePh = () => ({ sa: '05XXXXXXXX', ae: '05XXXXXXXX', kw: '5XXXXXXX', qa: '3XXXXXXX', bh: '3XXXXXXX', om: '9XXXXXXX', eg: '01XXXXXXXXX', jo: '07XXXXXXXX', iq: '07XXXXXXXXX' }[phoneCountry()]);
 
 function validate() {
   const need = (...ks) => ks.every((k) => F[k]);
@@ -642,7 +650,7 @@ const labelsFor = (l) => ({
   universities: F.unis.map((u) => { const x = C.universities.find((y) => y.id === u); return x ? (x.short) : u; }).join('، '),
   uni_target: F.uniTarget === 'yes' ? (l === 'ar' ? 'نعم' : 'Yes') : (l === 'ar' ? 'لا، يحتاج إلى ترشيح' : 'No, needs suggestions'),
   budget: optLabel('budget', F.budget, l), intake: optLabel('intake', F.intake, l), recognition: optLabel('recognition', F.recognition, l), funding: optLabel('funding', F.funding, l),
-  city: locationLabel(l),
+  city: locationLabel(l), consult_mode: optLabel('mode', F.mode, l), best_time: optLabel('time', F.time, l),
   preferred_consultant: F.consultant && F.consultant !== 'any' ? L(C.team.find((m) => m.id === F.consultant) || {}, 'name') : (l === 'ar' ? 'أي مستشار' : 'Anyone')
 });
 const makeId = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `R${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; };
@@ -821,7 +829,9 @@ function syncScene(force = false) {
   const hero = $('#hero'), form = $('#start'), cta = $('#mobile-cta');
   if (hero && form && cta) {
     const vh = window.innerHeight;
-    cta.classList.toggle('show', hero.getBoundingClientRect().bottom < vh * 0.8 && form.getBoundingClientRect().top > vh * 0.9);
+    // Also hidden while a section's own booking button is on screen, so two identical buttons never stack.
+    const ownCta = [...document.querySelectorAll('#main a.btn--gold[href="#start"]')].some((b) => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < vh - 70; });
+    cta.classList.toggle('show', !ownCta && hero.getBoundingClientRect().bottom < vh * 0.8 && form.getBoundingClientRect().top > vh * 0.9);
   }
 }
 // Scroll sync runs on plain timers (not animation frames), so it stays right even while the tab is in the background.
@@ -936,8 +946,8 @@ function pruneDraft() {
   F.groups = F.groups.filter((g) => has(C.majorGroups, g));
   F.majors = F.majors.filter((m) => has(C.majors, m));
   F.unis = F.unis.filter((u) => has(C.universities, u));
-  ['who', 'stage', 'system', 'degree', 'grades', 'english', 'budget', 'intake', 'recognition', 'funding', 'city', 'mode', 'time'].forEach((k) => {
-    const list = { mode: 'mode', time: 'time' }[k] || k;
+  ['who', 'stage', 'system', 'degree', 'grades', 'english', 'budget', 'intake', 'recognition', 'funding', 'country', 'city', 'mode', 'time'].forEach((k) => {
+    const list = k === 'city' ? 'city_' + F.country : k;
     if (F[k] && !C.options.some((o) => o.list === list && o.id === F[k])) F[k] = '';
   });
   if (F.consultant && F.consultant !== 'any' && !has(C.team, F.consultant)) F.consultant = '';

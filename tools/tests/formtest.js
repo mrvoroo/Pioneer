@@ -9,7 +9,7 @@ const fails = []; let checks = 0;
 const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 
 async function open(b, { lang = 'ar', api = true, cfg = null, post = 'ok', w = 1280, h = 860, query = '', keep = false } = {}) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h } });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, timezoneId: 'Asia/Riyadh' });
   const p = await ctx.newPage();
   p.errs = []; p.posts = [];
   p.on('pageerror', e => p.errs.push(e.message));
@@ -163,6 +163,7 @@ async function contact(p, { name = 'Sara Ahmed', phone = '0512345678', email = '
     ok(await p.isVisible('[data-cities="ae"]') && !(await p.$('[data-cities="eg"]')) && !(await p.$('[data-field="city"][aria-pressed="true"]')), L('switching country keeps old city'));
     await c(p, '[data-field="city"][data-id="other"]'); await p.fill('input[name="cityOther"]', 'Fujairah');
     await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
+    ok(p.posts[0].phone === '971512345678', L('UAE local number not given the UAE code: ' + p.posts[0].phone));
     ok(p.posts[0].country === 'ae' && p.posts[0].city === 'other' && p.posts[0].city_detail === 'Fujairah' && /Fujairah/.test(p.posts[0].labels.city) && /UAE|الإمارات/.test(p.posts[0].labels.city), L('location payload wrong: ' + JSON.stringify([p.posts[0].country, p.posts[0].city, p.posts[0].city_detail, p.posts[0].labels.city])));
     await p.context().close();
     // F2b. "Other" with an empty box still submits (the box is optional); another country works without cities.

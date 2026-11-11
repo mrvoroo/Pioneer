@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Study in Malaysia: the Google Sheet is both the leads database and the site's control panel.
  *
@@ -125,11 +126,13 @@ function doPost(e) {
 
   // Flood guard: one phone can send a few requests per 10 minutes; past a global burst, rows are kept but emails pause.
   const cache = CacheService.getScriptCache();
-  const perPhone = Number(cache.get('rl_' + phone) || 0);
-  if (perPhone >= 3) return json_({ ok: true, id: data.lead_id || '', throttled: true });
-  cache.put('rl_' + phone, String(perPhone + 1), 600);
-  const burst = Number(cache.get('rl_all') || 0);
-  cache.put('rl_all', String(burst + 1), 600);
+  // Fixed 10-minute windows (the key changes every window), so steady spam cannot keep a counter alive forever.
+  const win = Math.floor(Date.now() / 600000);
+  const perPhone = Number(cache.get('rl_' + win + '_' + phone) || 0);
+  if (perPhone >= 3) return json_({ ok: false, error: 'throttled' });
+  cache.put('rl_' + win + '_' + phone, String(perPhone + 1), 660);
+  const burst = Number(cache.get('rl_all_' + win) || 0);
+  cache.put('rl_all_' + win, String(burst + 1), 660);
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return json_({ ok: false, error: 'busy' });
@@ -141,8 +144,15 @@ function doPost(e) {
     id = String(data.lead_id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 24) || makeId_();
     // The same submission sent twice (double tap, retry) keeps one row.
     if (sh.getLastRow() > 1) {
-      const ids = sh.getRange(2, idx.lead_id, sh.getLastRow() - 1, 1).getValues().map((r) => String(r[0]));
-      if (ids.indexOf(id) !== -1) return json_({ ok: true, id: id, duplicate: true });
+      const n = sh.getLastRow() - 1;
+      const ids = sh.getRange(2, idx.lead_id, n, 1).getValues().map((r) => String(r[0]));
+      const at = ids.indexOf(id);
+      if (at !== -1) {
+        // Same id and same phone = a retry of the same lead. Same id from another phone = a new lead with a fresh id.
+        const prev = String(sh.getRange(at + 2, idx.phone).getValue()).replace(/\D/g, '');
+        if (prev === phone) return json_({ ok: true, id: id, duplicate: true });
+        id = makeId_();
+      }
     }
     const team = readRows_(ss, 'Team').filter((m) => m.visible !== HIDE);
     assigned = assign_(team, data.preferred_consultant);
@@ -485,11 +495,14 @@ function sendDailyReport() {
   const summary = '<table role="presentation" width="100%" cellpadding="0" cellspacing="6" style="margin:0 0 14px"><tr>' +
     stat('إجمالي الجدد', pending.length, '#0b1026', '#f5b942') + stat('ساخن', count('ساخن'), '#ffe1d6', '#a12a00') + stat('دافئ', count('دافئ'), '#fff1c2', '#7a5300') + stat('بارد', count('بارد'), '#e6e9f2', '#4a5470') + '</tr></table>';
   const linkOf = (p) => (/^https:\/\/wa\.me\//.test(String(p.whatsapp_link || '')) ? String(p.whatsapp_link) : waUrl_(p.whatsapp || p.phone, ''));
-  const cards = pending.map((p) => leadCardHtml_(p, linkOf(p))).join('');
+  // The email shows the top 25 (email size limits); the PDF lists every lead.
+  const MAX_IN_EMAIL = 25;
+  const cardsAll = pending.map((p) => leadCardHtml_(p, linkOf(p)));
+  const more = pending.length > MAX_IN_EMAIL ? '<p style="font-size:14px;color:#6b7280">و' + (pending.length - MAX_IN_EMAIL) + ' عميل آخر في ملف PDF المرفق وفي قاعدة البيانات.</p>' : '';
   const title = 'تقرير العملاء الجدد · ' + today;
   const sub = pending.length + ' عميل جديد منذ آخر تقرير، مرتّبين من الأسخن للأبرد.';
-  const html = emailShell_(title, sub, summary + cards, ss);
-  const pdf = pdfOf_(emailShell_(title, sub, summary + cards, null), 'تقرير-العملاء-' + today);
+  const html = emailShell_(title, sub, summary + cardsAll.slice(0, MAX_IN_EMAIL).join('') + more, ss);
+  const pdf = pdfOf_(emailShell_(title, sub, summary + cardsAll.join(''), null), 'تقرير-العملاء-' + today);
   MailApp.sendEmail({ to: to.join(','), subject: '📊 ' + title + ' (' + pending.length + ')', htmlBody: html, attachments: [pdf], name: 'الدراسة في ماليزيا' });
   const stamp = new Date();
   pending.forEach((p) => sh.getRange(p._row, head.report_sent).setValue(stamp).setNumberFormat('yyyy-mm-dd hh:mm'));

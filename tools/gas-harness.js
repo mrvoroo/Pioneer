@@ -13,6 +13,7 @@ function makeSheet(name) {
     getRange(r, c, nr = 1, nc = 1) {
       if (typeof r === 'string') { r = 1; c = 1; nr = 1; nc = 1; }
       const rg = {
+        getValue: () => ((sh.data[r - 1] || [])[c - 1] ?? ''),
         getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => ((sh.data[r - 1 + i] || [])[c - 1 + j] ?? ''))),
         setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { while (sh.data.length < r + i) sh.data.push([]); sh.data[r - 1 + i][c - 1 + j] = x; })); return rg; },
         setValue(x) { while (sh.data.length < r) sh.data.push([]); for (let i = 0; i < nr; i++) { while (sh.data.length < r + i) sh.data.push([]); sh.data[r - 1 + i][c - 1] = x; } return rg; },
@@ -88,9 +89,11 @@ for (let k = 0; k < 4; k++) api.doPost({ postData: { contents: JSON.stringify(Ob
 ok(ss.getSheetByName('Leads').data.filter((r) => String(r[0]).startsWith('FL')).length === 3, 'per-phone flood guard not applied');
 const dup = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(scenarios[0]) } }).body);
 ok(dup.duplicate, 'duplicate not detected');
+const steal = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, scenarios[1], { lead_id: 'R1', phone: '966577777777', whatsapp: '966577777777' })) } }).body);
+ok(steal.ok && !steal.duplicate && steal.id !== 'R1', 'a lead reusing another lead id was dropped: ' + JSON.stringify(steal));
 const bot = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, scenarios[1], { lead_id: 'BOT', hp: 'x' })) } }).body);
 const leads = ss.getSheetByName('Leads'); const H = leads.data[0];
-ok(bot.ok && leads.data.length === 9, `rows after posts: ${leads.data.length - 1} (bot or dup stored?)`);
+ok(bot.ok && leads.data.length === 10, `rows after posts: ${leads.data.length - 1} (bot or dup stored?)`);
 const col = (k) => H.indexOf(k);
 ['city_detail', 'wa_template', 'whatsapp_link', 'report_sent'].forEach((k) => ok(col(k) > col('curriculum'), `column ${k} not appended after curriculum`));
 const rows = leads.data.slice(1).filter((r) => /^R\d$/.test(r[0]));
@@ -106,7 +109,7 @@ has(2, 'الدراسات العليا'); has(2, 'الدبلوم أو السنة 
 has(3, 'الصف الثاني الثانوي'); has(3, 'نكمل هنا على واتساب');
 texts.forEach((t, i) => ok(t.includes('📋') && t.trim().split('\n').pop().length > 5, `message ${i + 1} has no summary or signature`));
 ok(rows.every((r) => String(r[col('wa_template')]).split(' | ').length === 6), 'wa_template key malformed');
-ok(mails.length === 8 && mails.every((m) => /@/.test(m.to) && m.attachments && m.attachments.length === 1), `instant emails: ${mails.length}`);
+ok(mails.length === 9 && mails.every((m) => /@/.test(m.to) && m.attachments && m.attachments.length === 1), `instant emails: ${mails.length}`);
 ok(mails.every((m) => m.htmlBody.includes('https://wa.me/') && m.htmlBody.includes('تواصل عبر واتساب')), 'email without WhatsApp button');
 ok(!mails.some((m) => m.htmlBody.includes('<script') || m.htmlBody.includes('=HYPERLINK("x")</')), 'unescaped content in email');
 fs.writeFileSync(path.join(out, 'email-lead.html'), mails[0].htmlBody);
@@ -117,7 +120,7 @@ const before = mails.length;
 api.sendDailyReport();
 ok(mails.length === before + 1, 'daily report not sent');
 const rep = mails[mails.length - 1];
-ok(rep && rep.subject.includes('(8)') && rep.attachments.length === 1, `daily report subject/attachment: ${rep && rep.subject}`);
+ok(rep && rep.subject.includes('(9)') && rep.attachments.length === 1, `daily report subject/attachment: ${rep && rep.subject}`);
 ok(leads.data.slice(1).every((r) => r[col('report_sent')]), 'report_sent not stamped');
 fs.writeFileSync(path.join(out, 'email-report.html'), rep.htmlBody);
 api.sendDailyReport();

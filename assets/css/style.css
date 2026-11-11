@@ -14,7 +14,7 @@
   --bg-2: #0c1330;
   --ink: #f4f1e8;
   --muted: #aab1cc;
-  --faint: #6f7898;
+  --faint: #8890ad;
   --gold: #f5b942;
   --gold-2: #ffd98a;
   --teal: #19c3b1;
@@ -274,7 +274,7 @@ html[lang="en"] .kicker { text-transform: uppercase; letter-spacing: .08em; font
 .cyl__card img { width: 100%; height: 100%; object-fit: cover; }
 .cyl__card figcaption { position: absolute; inset: auto 0 0; padding: 26px 12px 10px; font-size: 13px; line-height: 1.4; color: var(--ink); background: linear-gradient(transparent, rgba(4, 7, 20, .92)); }
 .gallery__note { text-align: center; font-size: 12.5px; color: var(--faint); margin: 6px var(--gut) 0; }
-@media (prefers-reduced-motion: reduce) { .cyl__ring { animation: cyl-spin 160s linear infinite !important; } }
+@media (prefers-reduced-motion: reduce) { .cyl__ring { animation: none !important; } }
 .lightbox { border: 1px solid var(--line-2); border-radius: var(--r); background: var(--bg-2); color: var(--ink); padding: 0; width: min(860px, calc(100% - 32px)); }
 .lightbox::backdrop { background: rgba(3, 5, 15, .82); backdrop-filter: blur(4px); }
 .lightbox__in { margin: 0; padding: 14px; display: grid; gap: 12px; justify-items: center; }
@@ -393,7 +393,9 @@ html[lang="en"] .kicker { text-transform: uppercase; letter-spacing: .08em; font
 .chosen .linkbtn { margin-inline-start: auto; }
 .route__note { display: flex; align-items: center; gap: 6px; margin: -8px 0 14px; font-size: 12.5px; color: var(--faint); }
 .route__note svg { flex: none; color: var(--gold); }
-.formcard { scroll-margin-top: 92px; }
+.formcard { scroll-margin-top: 112px; }
+.fnav .btn { white-space: normal; text-align: center; line-height: 1.3; }
+@media (max-width: 420px) { .fnav .btn { padding-inline: 16px; font-size: 15px; } }
 
 /* majors: everything picked so far, removable */
 .picked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -6px 0 14px; }
@@ -407,3 +409,4 @@ html[lang="en"] .kicker { text-transform: uppercase; letter-spacing: .08em; font
 .q__subt { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-weight: 700; font-size: 15px; color: var(--gold-2); }
 .q__subt svg { color: var(--gold); }
 .field--loc { margin: -6px 0 22px; }
+@media (max-width: 640px) { .fnav [data-back] { flex: 0 0 auto; padding-inline: 18px; } .fnav .btn--gold { flex: 1 1 auto; } }

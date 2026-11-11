@@ -161,7 +161,7 @@ window.RIHLA_DEFAULTS = {
     f_err_majors: { ar: 'يُرجى اختيار تخصص واحد على الأقل، أو «لم أحدد بعد».', en: 'Pick at least one major, or "Not sure yet".' },
     f_err_unis: { ar: 'يُرجى اختيار جامعة واحدة على الأقل.', en: 'Pick at least one university.' },
     f_err_name: { ar: 'يُرجى كتابة اسمك.', en: 'Please enter your name.' },
-    f_err_phone: { ar: 'يُرجى كتابة رقم جوال صحيح، مثل 0512345678.', en: 'Enter a valid mobile number, e.g. 0512345678.' },
+    f_err_phone: { ar: 'يُرجى كتابة رقم جوال صحيح، مثل 0512345678، أو بمفتاح الدولة مثل +971501234567.', en: 'Enter a valid mobile number, e.g. 0512345678, or with the country code, e.g. +971501234567.' },
     f_err_email: { ar: 'البريد الإلكتروني غير صحيح.', en: 'That email does not look right.' },
     f_err_consent: { ar: 'نحتاج إلى موافقتك لنتمكن من التواصل معك.', en: 'We need your consent to contact you.' },
     f_not_sure: { ar: 'لم أحدد بعد', en: 'Not sure yet' },
