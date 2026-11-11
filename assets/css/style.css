@@ -394,3 +394,16 @@ html[lang="en"] .kicker { text-transform: uppercase; letter-spacing: .08em; font
 .route__note { display: flex; align-items: center; gap: 6px; margin: -8px 0 14px; font-size: 12.5px; color: var(--faint); }
 .route__note svg { flex: none; color: var(--gold); }
 .formcard { scroll-margin-top: 92px; }
+
+/* majors: everything picked so far, removable */
+.picked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -6px 0 14px; }
+.picked__t { font-size: 13px; color: var(--muted); margin-inline-end: 4px; }
+.chip--picked { gap: 6px; background: rgba(245, 185, 66, .14); border-color: rgba(245, 185, 66, .55); color: var(--gold-2); }
+.chip--picked svg { opacity: .75; }
+.chip--picked:hover svg { opacity: 1; }
+.chip--group.is-open { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+/* location: cities of the chosen country */
+.q--sub { margin-top: -6px; padding: 14px; border-radius: var(--r-s); border: 1px dashed var(--line-2); background: rgba(245, 185, 66, .03); animation: stepin .4s var(--ease); }
+.q__subt { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-weight: 700; font-size: 15px; color: var(--gold-2); }
+.q__subt svg { color: var(--gold); }
+.field--loc { margin: -6px 0 22px; }

@@ -74,8 +74,8 @@ const base = { consent: true, consent_at: new Date().toISOString(), phone: '9665
 const lbAr = { who: 'ولي أمر', stage: 'الصف الثالث الثانوي', degree: 'بكالوريوس', grades: '90% فأعلى', english: 'أحتاج إلى دورة', major_groups: 'الهندسة', majors: 'هندسة ميكانيكية', universities: 'UTM، UM', uni_target: 'نعم', budget: '35–60 ألف', intake: 'يناير–مارس 2027', recognition: 'نعم، مهم جدًا', funding: 'على نفقتي', city: 'مدينة أخرى أو خارج السعودية: القاهرة', consult_mode: 'زيارة المكتب', best_time: 'المساء', curriculum: 'الدبلوما الأمريكية' };
 const lbEn = { who: "I'm the student", stage: 'High-school graduate', degree: "Bachelor's", grades: '80–89%', english: 'IELTS 6 or higher', majors: 'Not sure yet', uni_target: 'No, needs suggestions', budget: '20–35k', intake: 'Sep–Oct 2027', recognition: "I don't know", funding: 'Scholarship', city: 'Jeddah', consult_mode: 'Online meeting', best_time: 'Morning' };
 const scenarios = [
-  Object.assign({}, base, { lead_id: 'R1', lang: 'ar', who: 'parent', full_name: 'خالد العتيبي', student_name: 'سارة', stage: 'g12', curriculum: 'american', degree: 'bachelor', grades: '90p', english: 'weak', majors: ['eng_mech'], major_groups: ['eng'], uni_target: 'yes', universities: ['utm', 'apu'], intake: '2027_02', recognition: 'yes', consult_mode: 'office', city: 'other', city_detail: 'القاهرة', labels: lbAr, labels_en: lbEn }),
-  Object.assign({}, base, { lead_id: 'R2', lang: 'en', who: 'student', full_name: 'Omar Hassan', stage: 'hs_grad', degree: 'bachelor', grades: '80_89', english: 'ielts6', majors: ['not_sure'], uni_target: 'no', universities: [], intake: '2027_09', recognition: 'unsure', funding: 'scholarship', consult_mode: 'online', city: 'jeddah', labels: lbAr, labels_en: lbEn }),
+  Object.assign({}, base, { lead_id: 'R1', lang: 'ar', who: 'parent', full_name: 'خالد العتيبي', student_name: 'سارة', stage: 'g12', curriculum: 'american', degree: 'bachelor', grades: '90p', english: 'weak', majors: ['eng_mech'], major_groups: ['eng'], uni_target: 'yes', universities: ['utm', 'apu'], intake: '2027_02', recognition: 'yes', consult_mode: 'office', country: 'eg', city: 'other', city_detail: 'طنطا', labels: lbAr, labels_en: lbEn }),
+  Object.assign({}, base, { lead_id: 'R2', lang: 'en', who: 'student', full_name: 'Omar Hassan', stage: 'hs_grad', degree: 'bachelor', grades: '80_89', english: 'ielts6', majors: ['not_sure'], uni_target: 'no', universities: [], intake: '2027_09', recognition: 'unsure', funding: 'scholarship', consult_mode: 'online', country: 'sa', city: 'jeddah', labels: lbAr, labels_en: lbEn }),
   Object.assign({}, base, { lead_id: 'R3', lang: 'ar', who: 'graduate', full_name: 'منى', stage: 'bachelor', degree: 'master', grades: 'lt70', english: 'good', majors: ['eng_mech'], uni_target: 'no', intake: '2028', consult_mode: 'call', city: 'riyadh', labels: Object.assign({}, lbAr, { who: 'الدراسات العليا', city: 'الرياض', consult_mode: 'مكالمة' }) }),
   Object.assign({}, base, { lead_id: 'R4', lang: 'ar', who: 'student', full_name: '=HYPERLINK("x")', stage: 'g11', majors: ['bz_acc'], uni_target: 'no', intake: 'unsure', consult_mode: 'whatsapp', city: 'riyadh', labels: Object.assign({}, lbAr, { who: 'أنا الطالب', consult_mode: 'واتساب' }) })
 ];
@@ -94,13 +94,13 @@ ok(bot.ok && leads.data.length === 9, `rows after posts: ${leads.data.length - 1
 const col = (k) => H.indexOf(k);
 ['city_detail', 'wa_template', 'whatsapp_link', 'report_sent'].forEach((k) => ok(col(k) > col('curriculum'), `column ${k} not appended after curriculum`));
 const rows = leads.data.slice(1).filter((r) => /^R\d$/.test(r[0]));
-ok(rows[0][col('city_detail')] === 'القاهرة', 'city_detail not stored');
+ok(rows[0][col('city_detail')] === 'طنطا', 'city_detail not stored'); ok(rows[0][col('city')] === 'مصر · طنطا' && rows[0][col('country')] === 'مصر', 'location label: ' + rows[0][col('city')]);
 ok(String(rows[3][col('full_name')]).startsWith("'"), 'formula injection not neutralised');
 rows.forEach((r, i) => ok(/^https:\/\/wa\.me\/96651234567\d\?text=/.test(r[col('whatsapp_link')]), `row ${i + 1} whatsapp link: ${String(r[col('whatsapp_link')]).slice(0, 60)}`));
 const texts = rows.map((r) => decodeURIComponent(String(r[col('whatsapp_link')]).split('text=')[1] || ''));
 const has = (i, s) => ok(texts[i].includes(s), `message ${i + 1} missing «${s}»`);
 const hasNot = (i, s) => ok(!texts[i].includes(s), `message ${i + 1} should not include «${s}»`);
-has(0, 'السلام عليكم خالد'); has(0, 'راجعت بيانات سارة'); has(0, 'UTM، APU'); has(0, 'هندسة'); has(0, 'برنامج لغة'); has(0, 'هذا الأسبوع'); has(0, 'وزارة التعليم'); has(0, 'القاهرة'); has(0, 'أونلاين'); has(0, 'الدبلوما الأمريكية');
+has(0, 'السلام عليكم خالد'); has(0, 'راجعت بيانات سارة'); has(0, 'UTM، APU'); has(0, 'هندسة'); has(0, 'برنامج لغة'); has(0, 'هذا الأسبوع'); has(0, 'وزارة التعليم'); has(0, 'طنطا'); has(0, 'أونلاين'); has(0, 'الدبلوما الأمريكية');
 has(1, 'Hello Omar'); has(1, 'No major chosen yet'); has(1, 'direct entry'); has(1, 'Sep–Oct 2027'); has(1, 'Google Meet'); has(1, 'Scholarship'); hasNot(1, 'السلام');
 has(2, 'الدراسات العليا'); has(2, 'الدبلوم أو السنة التأسيسية'); has(2, 'اختبارها الداخلي'); has(2, 'سأتصل');
 has(3, 'الصف الثاني الثانوي'); has(3, 'نكمل هنا على واتساب');

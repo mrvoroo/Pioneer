@@ -33,7 +33,7 @@ const LEAD_COLUMNS = [
   ['consent', 'الموافقة'], ['consent_at', 'وقت الموافقة'], ['updated_at', 'آخر تحديث'], ['raw_json', 'البيانات الخام'],
   ['curriculum', 'نظام الشهادة الثانوية'],
   ['city_detail', 'المدينة أو الدولة (مكتوبة)'], ['wa_template', 'قالب رسالة الواتساب'], ['whatsapp_link', 'رابط واتساب برسالة جاهزة'],
-  ['report_sent', 'دخل في التقرير اليومي']
+  ['report_sent', 'دخل في التقرير اليومي'], ['country', 'الدولة']
 ];
 
 // The config tabs: [sheet name, columns, Arabic description]. Seed rows come from the site's content.js.
@@ -156,7 +156,7 @@ function doPost(e) {
       lead_id: id, created_at: now, status: LEAD_STATUSES[0], assigned_to: assigned ? assigned.name_ar : '',
       score: scored.label, score_points: scored.points, next_followup: '', notes: '',
       who: lb.who || data.who, full_name: name, student_name: data.student_name || '', phone: '+' + phone,
-      whatsapp: data.whatsapp ? '+' + String(data.whatsapp).replace(/\D/g, '') : '', email: data.email || '', city: lb.city || data.city,
+      whatsapp: data.whatsapp ? '+' + String(data.whatsapp).replace(/\D/g, '') : '', email: data.email || '', city: lb.city || data.city, country: lb.country || data.country || '',
       stage: lb.stage || data.stage, curriculum: lb.curriculum || data.curriculum || '', degree: lb.degree || data.degree, grades: lb.grades || data.grades, english: lb.english || data.english,
       major_groups: lb.major_groups || (data.major_groups || []).join(', '), majors: lb.majors || (data.majors || []).join(', '),
       uni_target: lb.uni_target || data.uni_target, universities: lb.universities || (data.universities || []).join(', '),
@@ -198,7 +198,7 @@ function clean_(d) {
   const str = (v, n) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
   const id = (v) => str(v, 40).replace(/[^\w-]/g, '');
   const ids = (v) => (Array.isArray(v) ? v : []).map(id).filter(String).slice(0, 25);
-  ['lead_id', 'lang', 'who', 'stage', 'curriculum', 'degree', 'grades', 'english', 'uni_target', 'budget', 'intake', 'recognition', 'funding', 'city', 'consult_mode', 'best_time', 'preferred_consultant', 'device'].forEach((k) => { out[k] = id(d[k]); });
+  ['lead_id', 'lang', 'country', 'who', 'stage', 'curriculum', 'degree', 'grades', 'english', 'uni_target', 'budget', 'intake', 'recognition', 'funding', 'city', 'consult_mode', 'best_time', 'preferred_consultant', 'device'].forEach((k) => { out[k] = id(d[k]); });
   ['major_groups', 'majors', 'universities'].forEach((k) => { out[k] = ids(d[k]); });
   ['full_name', 'student_name', 'city_detail'].forEach((k) => { out[k] = str(d[k], 80); });
   out.phone = str(d.phone, 20); out.whatsapp = str(d.whatsapp, 20); out.email = str(d.email, 120);
@@ -219,7 +219,10 @@ function labels_(ss, d, lang) {
   const one = (list, v) => (v && opts[list] && opts[list][v]) || '';
   const many = (name, vals, f) => { const rows = readRows_(ss, name); return vals.map((v) => { const r = rows.find((x) => x.id === v); return r ? f(r) : ''; }).filter(String).join('، '); };
   const team = readRows_(ss, 'Team').find((m) => m.id === d.preferred_consultant);
-  const city = one('city', d.city);
+  // Country, then its city ("Other" adds what the visitor typed): e.g. «مصر · الإسكندرية».
+  const country = one('country', d.country), cityName = d.country ? one('city_' + d.country, d.city) : one('city', d.city);
+  const typed = (d.city === 'other' || d.country === 'other') ? d.city_detail : '';
+  const city = [country, d.city === 'other' ? '' : cityName, typed].filter(String).join(' · ');
   return {
     who: one('who', d.who), stage: one('stage', d.stage), curriculum: one('system', d.curriculum), degree: one('degree', d.degree),
     grades: one('grades', d.grades), english: one('english', d.english),
@@ -228,7 +231,7 @@ function labels_(ss, d, lang) {
     universities: many('Universities', d.universities, (r) => String(r.short || r.name_en || r.id)),
     uni_target: d.uni_target === 'yes' ? (en ? 'Yes' : 'نعم') : (en ? 'No, needs suggestions' : 'لا، يحتاج إلى ترشيح'),
     budget: one('budget', d.budget), intake: one('intake', d.intake), recognition: one('recognition', d.recognition), funding: one('funding', d.funding),
-    city: (d.city === 'other' || d.city === 'other_sa') && d.city_detail ? city + ': ' + d.city_detail : city,
+    city: city, country: country,
     consult_mode: one('mode', d.consult_mode), best_time: one('time', d.best_time),
     preferred_consultant: team ? String((en ? team.name_en : team.name_ar) || team.name_ar) : (en ? 'Anyone' : 'أي مستشار')
   };
@@ -298,8 +301,8 @@ function buildWaMessage_(data, row, assigned) {
   const intake = data.intake === '2027_02' || (data.intake && knownIntake.indexOf(data.intake) === -1) ? 'soon' : data.intake === '2027_09' ? 'normal' : data.intake ? 'later' : 'none';
   const eng = data.english === 'weak' ? 'weak' : data.english === 'good' ? 'no-cert' : data.english ? 'ielts' : 'none';
   const mode = data.consult_mode || 'whatsapp';
-  const city = row.city_detail || lb.city || '';
-  const outside = !!data.city && data.city !== 'riyadh';
+  const city = row.city_detail || String(lb.city || '').split(' · ').pop();
+  const outside = data.country ? !(data.country === 'sa' && data.city === 'riyadh') : !!data.city && data.city !== 'riyadh';
   const time = lb.best_time ? T(' (' + lb.best_time + ')', ' (' + lb.best_time + ')') : '';
   const key = [who, notSure ? 'major-open' : 'major-set', uniYes ? 'uni-set' : 'uni-suggest', 'intake-' + intake, 'eng-' + eng, mode + (outside ? '-outside' : '')].join(' | ');
 
@@ -391,7 +394,7 @@ function buildWaMessage_(data, row, assigned) {
 /* Emails: one per new lead, plus a daily report                       */
 /* ------------------------------------------------------------------ */
 const LEAD_FIELDS_ = [['lead_id', 'رقم الطلب'], ['created_at', 'وقت التسجيل'], ['assigned_to', 'المستشار'], ['who', 'مقدّم الطلب'], ['full_name', 'الاسم'],
-  ['student_name', 'اسم الطالب'], ['phone', 'الجوال'], ['whatsapp', 'واتساب'], ['email', 'البريد'], ['city', 'المدينة'], ['city_detail', 'المدينة أو الدولة'],
+  ['student_name', 'اسم الطالب'], ['phone', 'الجوال'], ['whatsapp', 'واتساب'], ['email', 'البريد'], ['country', 'الدولة'], ['city', 'مكان الإقامة'], ['city_detail', 'المدينة المكتوبة'],
   ['stage', 'المرحلة'], ['curriculum', 'نظام الشهادة'], ['degree', 'الدرجة'], ['grades', 'النسبة'], ['english', 'الإنجليزي'], ['major_groups', 'المجال'],
   ['majors', 'التخصصات'], ['universities', 'الجامعات'], ['uni_target', 'عنده جامعة معينة'], ['budget', 'الميزانية'], ['intake', 'موعد البدء'],
   ['recognition', 'المعادلة'], ['funding', 'التمويل'], ['consult_mode', 'طريقة الاستشارة'], ['best_time', 'أفضل وقت'], ['lang', 'لغة الموقع'],

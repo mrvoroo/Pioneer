@@ -146,18 +146,56 @@ async function contact(p, { name = 'Sara Ahmed', phone = '0512345678', email = '
     ok(!p.errs.length, L('errors: ' + p.errs.join(' | ')));
     await p.context().close();
 
-    // F2. "Another city / outside Saudi Arabia" opens a required text field that is sent as city_detail.
+    // F2. Location: country chips, then that country's cities; "Other" opens an optional text box sent as city_detail.
     p = await open(b, { lang }); await toForm(p); await fillTo(p, 5); await contact(p);
-    ok(!(await p.$('input[name="cityOther"]')), L('city field shown before choosing other'));
+    ok(!(await p.$('[data-cities]')), L('cities shown before a country'));
+    await c(p, '[data-field="country"][data-id="eg"]');
+    ok(await p.isVisible('[data-cities="eg"]') && (await p.$$('[data-cities] .chip')).length === 5, L('Egypt cities not shown'));
+    ok(!(await p.$('input[name="cityOther"]')), L('text box shown before choosing other'));
     await c(p, '[data-field="city"][data-id="other"]');
-    ok(await p.isVisible('input[name="cityOther"]'), L('city field missing after choosing other'));
-    ok(await p.evaluate(() => document.activeElement && document.activeElement.name === 'cityOther'), L('city field not focused'));
-    await c(p, '[data-next]'); ok(p.posts.length === 0 && (await err(p)).length > 3, L('submits with empty city'));
-    await p.fill('input[name="cityOther"]', 'Cairo, Egypt');
-    await c(p, '[data-field="city"][data-id="riyadh"]'); ok(!(await p.$('input[name="cityOther"]')), L('city field stays after choosing Riyadh'));
-    await c(p, '[data-field="city"][data-id="other"]'); ok(await p.inputValue('input[name="cityOther"]') === 'Cairo, Egypt', L('typed city lost when toggling'));
+    ok(await p.isVisible('input[name="cityOther"]'), L('text box missing after choosing other'));
+    ok(await p.evaluate(() => document.activeElement && document.activeElement.name === 'cityOther'), L('text box not focused'));
+    ok(!(await p.getAttribute('input[name="cityOther"]', 'required') !== null), L('text box should be optional'));
+    await p.fill('input[name="cityOther"]', 'Tanta');
+    await c(p, '[data-field="city"][data-id="alexandria"]'); ok(!(await p.$('input[name="cityOther"]')), L('text box stays after choosing a city'));
+    ok(/HBE/.test(await p.textContent('[data-route] .route')), L('route not Alexandria'));
+    await c(p, '[data-field="country"][data-id="ae"]');
+    ok(await p.isVisible('[data-cities="ae"]') && !(await p.$('[data-cities="eg"]')) && !(await p.$('[data-field="city"][aria-pressed="true"]')), L('switching country keeps old city'));
+    await c(p, '[data-field="city"][data-id="other"]'); await p.fill('input[name="cityOther"]', 'Fujairah');
     await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
-    ok(p.posts[0].city === 'other' && p.posts[0].city_detail === 'Cairo, Egypt' && /Cairo, Egypt/.test(p.posts[0].labels.city) && p.posts[0].labels_en && /Cairo/.test(p.posts[0].labels_en.city), L('city_detail payload wrong: ' + JSON.stringify([p.posts[0].city, p.posts[0].city_detail, p.posts[0].labels.city])));
+    ok(p.posts[0].country === 'ae' && p.posts[0].city === 'other' && p.posts[0].city_detail === 'Fujairah' && /Fujairah/.test(p.posts[0].labels.city) && /UAE|الإمارات/.test(p.posts[0].labels.city), L('location payload wrong: ' + JSON.stringify([p.posts[0].country, p.posts[0].city, p.posts[0].city_detail, p.posts[0].labels.city])));
+    await p.context().close();
+    // F2b. "Other" with an empty box still submits (the box is optional); another country works without cities.
+    p = await open(b, { lang }); await toForm(p); await fillTo(p, 5); await contact(p);
+    await c(p, '[data-field="country"][data-id="other"]');
+    ok(!(await p.$('[data-cities]')) && await p.isVisible('input[name="cityOther"]'), L('another country should show only the text box'));
+    await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
+    ok(p.posts[0].country === 'other' && p.posts[0].city_detail === '', L('optional box blocked submit'));
+    await p.context().close();
+    // F4. Several fields and several majors; only one field open at a time; picks stay and can be removed.
+    p = await open(b, { lang }); await toForm(p); await fillTo(p, 2);
+    await c(p, '[data-group="eng"]'); await c(p, '[data-field="majors"][data-id="eng_mech"]');
+    await c(p, '[data-group="health"]');
+    ok(!(await p.$('[data-sub="eng"]')) && await p.isVisible('[data-sub="health"]'), L('opening a field should close the other'));
+    await c(p, '[data-sub="health"] [data-field="majors"][data-id="hl_med"]');
+    ok((await p.$$('.picked .chip')).length === 2, L('picked row should list 2 majors'));
+    ok(await p.textContent('[data-group="eng"] em') === '1' && await p.textContent('[data-group="health"] em') === '1', L('field counters wrong'));
+    await c(p, '[data-group="health"]'); ok(!(await p.$('[data-sub]')), L('tapping the open field should close it'));
+    ok((await p.$$('.picked .chip')).length === 2, L('closing a field dropped its majors'));
+    await c(p, '.picked [data-id="eng_mech"]'); ok((await p.$$('.picked .chip')).length === 1 && !(await p.$('[data-group="eng"] em')), L('removing from picked row failed'));
+    await c(p, '[data-group="eng"]'); await c(p, '[data-sub="eng"] [data-field="majors"][data-id="eng_mech"]');
+    await c(p, '[data-field="notSure"]'); ok((await p.$$('.picked .chip')).length === 0, L('"not sure" should clear majors'));
+    await c(p, '[data-field="notSure"]'); await c(p, '[data-group="eng"]'); await c(p, '[data-sub="eng"] [data-field="majors"][data-id="eng_mech"]');
+    await c(p, '[data-group="health"]'); await c(p, '[data-sub="health"] [data-field="majors"][data-id="hl_med"]');
+    ok(!(await p.getAttribute('[data-field="notSure"]', 'aria-pressed') === 'true'), L('picking a major should clear "not sure"'));
+    await c(p, '[data-next]'); ok(await step(p) === 3, L('multi-field majors do not advance'));
+    await c(p, '[data-field="uniTarget"][data-id="no"]'); await c(p, '[data-next]');
+    await c(p, '[data-field="budget"][data-id="20_35"]'); await c(p, '[data-field="intake"][data-id="2027_09"]'); await c(p, '[data-field="recognition"][data-id="yes"]'); await c(p, '[data-next]');
+    await contact(p);
+    await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
+    const mg = p.posts[0].major_groups || [];
+    ok(mg.includes('eng') && mg.includes('health') && p.posts[0].majors.length === 2, L('payload groups/majors: ' + JSON.stringify([mg, p.posts[0].majors])));
+    ok(p.errs.length === 0, L('errors: ' + p.errs.join(' | ')));
     await p.context().close();
 
     // F3. "Choose this consultant" on a team card jumps to the form with that consultant already picked;
@@ -165,19 +203,20 @@ async function contact(p, { name = 'Sara Ahmed', phone = '0512345678', email = '
     p = await open(b, { lang });
     await p.evaluate(() => document.getElementById('team').scrollIntoView({ block: 'center', behavior: 'instant' }));
     ok((await p.$$('[data-pick]')).length === 3, L('expected 3 consultant buttons'));
+    ok(!(await p.$('.member:first-child a[href*="wa.me"]')), L('Ahmad card should have no WhatsApp button'));
     await c(p, '[data-pick="ashraf"]'); await p.waitForTimeout(900);
     ok(await p.getAttribute('[data-pick="ashraf"]', 'aria-pressed') === 'true', L('picked card not marked'));
     ok(/أشرف|Ashraf/.test(await p.textContent('.chosen')), L('form banner missing chosen consultant'));
     ok(await p.evaluate(() => { const r = document.querySelector('#start .formcard').getBoundingClientRect(); return r.top > -40 && r.top < 200; }), L('did not scroll to the form'));
     await fillTo(p, 5); await contact(p);
     ok(await p.getAttribute('[data-field="consultant"][data-id="ashraf"]', 'aria-pressed') === 'true', L('consultant chip not preselected'));
-    await c(p, '[data-field="city"][data-id="egypt"]');
-    ok(/CAI/.test(await p.textContent('[data-route] .route')), L('route did not follow the city answer'));
-    ok(/مصر|Egypt/.test(await p.textContent('[data-heroplace]')), L('hero place did not follow the city answer'));
+    await c(p, '[data-field="country"][data-id="eg"]');
+    ok(/CAI/.test(await p.textContent('[data-route] .route')), L('route did not follow the country answer'));
+    ok(/الشرق الأوسط|Middle East/.test(await p.textContent('.hl-a')), L('hero should speak to the Middle East'));
     await c(p, '[data-field="consultant"][data-id="asmaa"]');
     ok(await p.getAttribute('[data-pick="asmaa"]', 'aria-pressed') === 'true' && await p.getAttribute('[data-pick="ashraf"]', 'aria-pressed') === 'false', L('team cards not synced with form choice'));
     await c(p, '[data-next]'); await p.waitForSelector('.success', { timeout: 6000 });
-    ok(p.posts[0].preferred_consultant === 'asmaa' && p.posts[0].city === 'egypt', L('payload consultant/city wrong: ' + p.posts[0].preferred_consultant + ' ' + p.posts[0].city));
+    ok(p.posts[0].preferred_consultant === 'asmaa' && p.posts[0].country === 'eg', L('payload consultant/country wrong: ' + p.posts[0].preferred_consultant + ' ' + p.posts[0].country));
     ok(p.errs.length === 0, L('errors: ' + p.errs.join(' | ')));
     await p.context().close();
 

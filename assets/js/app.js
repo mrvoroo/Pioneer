@@ -1,5 +1,5 @@
 // Rihla Malaysia: page rendering, the scroll story, and the lead form.
-import { createWorld } from './world.js?v=20261111a';
+import { createWorld } from './world.js?v=20261111b';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -67,31 +67,29 @@ const t = (k, vars) => {
 // Departure points for the flight in section 4. The visitor's place comes from their answer to
 // "Where do you live now?" if given, otherwise from the browser's time zone (no permission prompt,
 // nothing sent anywhere). Flight times are approximate.
+// [airport, ar, en, lat, lon, [hours, half]]
+const P = (code, ar, en, lat, lon, h, half = 0) => ({ code, ar, en, lat, lon, h: [h, half] });
 const PLACES = {
-  riyadh: { code: 'RUH', ar: 'الرياض', en: 'Riyadh', ca: 'السعودية', ce: 'Saudi Arabia', lat: 24.71, lon: 46.67, h: [8, 0] },
-  jeddah: { code: 'JED', ar: 'جدة', en: 'Jeddah', ca: 'السعودية', ce: 'Saudi Arabia', lat: 21.54, lon: 39.17, h: [9, 0] },
-  makkah: { code: 'JED', ar: 'مكة', en: 'Makkah', ca: 'السعودية', ce: 'Saudi Arabia', lat: 21.39, lon: 39.86, h: [9, 0] },
-  madinah: { code: 'MED', ar: 'المدينة', en: 'Madinah', ca: 'السعودية', ce: 'Saudi Arabia', lat: 24.47, lon: 39.61, h: [9, 0] },
-  eastern: { code: 'DMM', ar: 'الدمام', en: 'Dammam', ca: 'السعودية', ce: 'Saudi Arabia', lat: 26.42, lon: 50.09, h: [7, 1] },
-  qassim: { code: 'ELQ', ar: 'القصيم', en: 'Qassim', ca: 'السعودية', ce: 'Saudi Arabia', lat: 26.33, lon: 43.97, h: [8, 1] },
-  south: { code: 'AHB', ar: 'أبها', en: 'Abha', ca: 'السعودية', ce: 'Saudi Arabia', lat: 18.22, lon: 42.51, h: [8, 1] },
-  uae: { code: 'DXB', ar: 'دبي', en: 'Dubai', ca: 'الإمارات', ce: 'the UAE', lat: 25.2, lon: 55.27, h: [7, 0] },
-  kuwait: { code: 'KWI', ar: 'الكويت', en: 'Kuwait', ca: 'الكويت', ce: 'Kuwait', lat: 29.37, lon: 47.98, h: [8, 0] },
-  qatar: { code: 'DOH', ar: 'الدوحة', en: 'Doha', ca: 'قطر', ce: 'Qatar', lat: 25.29, lon: 51.53, h: [7, 1] },
-  bahrain: { code: 'BAH', ar: 'المنامة', en: 'Manama', ca: 'البحرين', ce: 'Bahrain', lat: 26.23, lon: 50.59, h: [7, 1] },
-  oman: { code: 'MCT', ar: 'مسقط', en: 'Muscat', ca: 'عُمان', ce: 'Oman', lat: 23.59, lon: 58.41, h: [6, 1] },
-  egypt: { code: 'CAI', ar: 'القاهرة', en: 'Cairo', ca: 'مصر', ce: 'Egypt', lat: 30.04, lon: 31.24, h: [10, 1] },
-  jordan: { code: 'AMM', ar: 'عمّان', en: 'Amman', ca: 'الأردن', ce: 'Jordan', lat: 31.95, lon: 35.93, h: [10, 0] },
-  iraq: { code: 'BGW', ar: 'بغداد', en: 'Baghdad', ca: 'العراق', ce: 'Iraq', lat: 33.31, lon: 44.37, h: [8, 1] },
-  lebanon: { code: 'BEY', ar: 'بيروت', en: 'Beirut', ca: 'لبنان', ce: 'Lebanon', lat: 33.89, lon: 35.5, h: [10, 1] }
+  riyadh: P('RUH', 'الرياض', 'Riyadh', 24.71, 46.67, 8), jeddah: P('JED', 'جدة', 'Jeddah', 21.54, 39.17, 9), makkah: P('JED', 'مكة', 'Makkah', 21.39, 39.86, 9),
+  madinah: P('MED', 'المدينة', 'Madinah', 24.47, 39.61, 9), eastern: P('DMM', 'الدمام', 'Dammam', 26.42, 50.09, 7, 1), qassim: P('ELQ', 'القصيم', 'Qassim', 26.33, 43.97, 8, 1),
+  south: P('AHB', 'أبها', 'Abha', 18.22, 42.51, 8, 1), tabuk: P('TUU', 'تبوك', 'Tabuk', 28.38, 36.57, 9, 1),
+  dubai: P('DXB', 'دبي', 'Dubai', 25.2, 55.27, 7), abudhabi: P('AUH', 'أبوظبي', 'Abu Dhabi', 24.45, 54.38, 7), sharjah: P('SHJ', 'الشارقة', 'Sharjah', 25.35, 55.39, 7), alain: P('AUH', 'العين', 'Al Ain', 24.21, 55.74, 7),
+  kuwait_city: P('KWI', 'الكويت', 'Kuwait City', 29.37, 47.98, 8), hawalli: P('KWI', 'حولي', 'Hawalli', 29.33, 48.03, 8), ahmadi: P('KWI', 'الأحمدي', 'Al Ahmadi', 29.08, 48.08, 8), jahra: P('KWI', 'الجهراء', 'Al Jahra', 29.34, 47.66, 8),
+  doha: P('DOH', 'الدوحة', 'Doha', 25.29, 51.53, 7, 1), rayyan: P('DOH', 'الريان', 'Al Rayyan', 25.25, 51.42, 7, 1), wakrah: P('DOH', 'الوكرة', 'Al Wakrah', 25.17, 51.6, 7, 1),
+  manama: P('BAH', 'المنامة', 'Manama', 26.23, 50.59, 7, 1), muharraq: P('BAH', 'المحرق', 'Muharraq', 26.26, 50.61, 7, 1), riffa: P('BAH', 'الرفاع', 'Riffa', 26.13, 50.56, 7, 1),
+  muscat: P('MCT', 'مسقط', 'Muscat', 23.59, 58.41, 6, 1), salalah: P('SLL', 'صلالة', 'Salalah', 17.02, 54.09, 7), sohar: P('MCT', 'صحار', 'Sohar', 24.35, 56.71, 6, 1),
+  cairo: P('CAI', 'القاهرة', 'Cairo', 30.04, 31.24, 10, 1), giza: P('CAI', 'الجيزة', 'Giza', 30.01, 31.21, 10, 1), alexandria: P('HBE', 'الإسكندرية', 'Alexandria', 31.2, 29.92, 11), mansoura: P('CAI', 'المنصورة', 'Mansoura', 31.04, 31.38, 10, 1),
+  amman: P('AMM', 'عمّان', 'Amman', 31.95, 35.93, 10), irbid: P('AMM', 'إربد', 'Irbid', 32.56, 35.85, 10), zarqa: P('AMM', 'الزرقاء', 'Zarqa', 32.07, 36.09, 10),
+  baghdad: P('BGW', 'بغداد', 'Baghdad', 33.31, 44.37, 8, 1), basra: P('BSR', 'البصرة', 'Basra', 30.51, 47.78, 8), erbil: P('EBL', 'أربيل', 'Erbil', 36.19, 44.01, 9), najaf: P('NJF', 'النجف', 'Najaf', 32.03, 44.33, 8, 1),
+  beirut: P('BEY', 'بيروت', 'Beirut', 33.89, 35.5, 10, 1)
 };
-PLACES.other_sa = PLACES.riyadh;
-const TZ_PLACE = { 'Asia/Riyadh': 'riyadh', 'Asia/Dubai': 'uae', 'Asia/Kuwait': 'kuwait', 'Asia/Qatar': 'qatar', 'Asia/Bahrain': 'bahrain',
-  'Asia/Muscat': 'oman', 'Africa/Cairo': 'egypt', 'Asia/Amman': 'jordan', 'Asia/Baghdad': 'iraq', 'Asia/Beirut': 'lebanon' };
+const CAPITAL = { sa: 'riyadh', ae: 'dubai', kw: 'kuwait_city', qa: 'doha', bh: 'manama', om: 'muscat', eg: 'cairo', jo: 'amman', iq: 'baghdad' };
+const TZ_PLACE = { 'Asia/Riyadh': 'riyadh', 'Asia/Dubai': 'dubai', 'Asia/Kuwait': 'kuwait_city', 'Asia/Qatar': 'doha', 'Asia/Bahrain': 'manama',
+  'Asia/Muscat': 'muscat', 'Africa/Cairo': 'cairo', 'Asia/Amman': 'amman', 'Asia/Baghdad': 'baghdad', 'Asia/Beirut': 'beirut' };
 let tzPlace = '';
 try { tzPlace = TZ_PLACE[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (_) { tzPlace = ''; }
-// The form answer wins; "other_sa" keeps a Saudi guess; "other" falls back to the time zone.
-const placeId = () => (F.city && PLACES[F.city] ? F.city : tzPlace);
+// The form answer wins (city, then the country's capital); otherwise the time-zone guess; otherwise Riyadh.
+const placeId = () => (F.city && PLACES[F.city] ? F.city : CAPITAL[F.country] || tzPlace);
 const place = () => PLACES[placeId()] || PLACES.riyadh;
 const hoursText = (h) => {
   const [n, half] = h;
@@ -99,7 +97,6 @@ const hoursText = (h) => {
   const unit = n >= 3 && n <= 10 ? 'ساعات' : 'ساعة';
   return `${n} ${unit}${half ? ' ونصف' : ''}`;
 };
-const heroPlace = () => (placeId() && PLACES[placeId()] ? (lang === 'ar' ? PLACES[placeId()].ca : PLACES[placeId()].ce) : t('hero_place_any'));
 const L = (o, base = '') => (o ? (o[(base ? base + '_' : '') + lang] || o[(base ? base + '_' : '') + 'ar'] || o[lang] || o.ar || '') : '');
 const opts = (list) => C.options.filter((o) => o.list === list);
 const optLabel = (list, id, l = lang) => { const o = C.options.find((x) => x.list === list && x.id === id); return o ? (o[l] || o.ar) : (id || ''); };
@@ -108,6 +105,7 @@ const optLabel = (list, id, l = lang) => { const o = C.options.find((x) => x.lis
 const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
   plane: '<path d="M2.5 13.5l8-2.2L14 3.5l2 .6-1.6 7.1 5.3-1.4c1-.3 2 .5 1.8 1.5-.1.5-.5.9-1 1.1l-15.3 4.3-2.7-2.6z"/>',
   office: '<path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',
   video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
@@ -193,7 +191,7 @@ function heroHtml() {
     <div class="wrap">
       <div class="hero">
         <p class="kicker kicker--pill">${esc(t('hero_kicker'))}</p>
-        <h1 class="hero__title"><span class="hl-a" data-heroplace>${esc(t('hero_title_a', { place: heroPlace() }))}</span><span class="hl-b">${esc(t('hero_title_b'))}</span></h1>
+        <h1 class="hero__title"><span class="hl-a">${esc(t('hero_title_a'))}</span><span class="hl-b">${esc(t('hero_title_b'))}</span></h1>
         <p class="hero__sub">${esc(t('hero_sub'))}</p>
         <div class="hero__cta">
           <a class="btn btn--gold btn--lg" href="#start">${icon('cal', 20)}${esc(t('hero_cta'))}</a>
@@ -237,7 +235,6 @@ function refreshPlace(force = false) {
   if (!force && id === lastPlace) return;
   lastPlace = id;
   const r = $('[data-route]'); if (r) r.innerHTML = routeHtml();
-  const h = $('[data-heroplace]'); if (h) h.textContent = t('hero_title_a', { place: heroPlace() });
   const p = place();
   if (world && world.setOrigin) world.setOrigin(p.lat, p.lon);
 }
@@ -442,16 +439,18 @@ const STEP_COUNT = 6;
 const SCHOOL_STAGES = ['g11', 'g12', 'hs_grad'];
 const needsSystem = () => SCHOOL_STAGES.includes(F.stage);
 const BLANK_F = () => ({
-  step: 0, who: '', stage: '', system: '', degree: '', grades: '', english: '', groups: [], majors: [], notSure: false,
+  step: 0, who: '', stage: '', system: '', degree: '', grades: '', english: '', groups: [], openGroup: '', majors: [], notSure: false,
   uniTarget: '', unis: [], budget: '', intake: '', recognition: '', funding: '',
-  name: '', studentName: '', cityOther: '', phone: '', waSame: true, whatsapp: '', email: '', city: '', mode: '', time: '', consultant: '', consent: false, hp: ''
+  name: '', studentName: '', cityOther: '', phone: '', waSame: true, whatsapp: '', email: '', country: '', city: '', mode: '', time: '', consultant: '', consent: false, hp: ''
 });
 // Answers are kept as a draft on this device; contact details only for this browser tab (sessionStorage).
 const CONTACT_KEYS = ['name', 'studentName', 'cityOther', 'phone', 'whatsapp', 'email'];
 const F = Object.assign(BLANK_F(), store.get('rihla_form') || {}, store.get('rihla_contact', sessionStorage) || {});
 CONTACT_KEYS.forEach((k) => { if (typeof F[k] !== 'string') F[k] = ''; });
 if (F.step > 5) F.step = 0;
-if (F.groups.length > 1) { const g = F.groups[F.groups.length - 1]; F.groups = [g]; F.majors = F.majors.filter((m) => (DEF.majors.find((x) => x.id === m) || {}).group === g); }
+// Drafts saved before the country question: an old Saudi city answer still means Saudi Arabia.
+if (F.city && !F.country) { if (['riyadh', 'jeddah', 'makkah', 'madinah', 'eastern', 'qassim', 'south'].includes(F.city)) F.country = 'sa'; else F.city = ''; }
+if (!Array.isArray(F.groups)) F.groups = [];
 let leadId = '';
 const save = () => {
   const { hp, ...rest } = F, contact = {};
@@ -459,24 +458,35 @@ const save = () => {
   store.set('rihla_form', rest); store.set('rihla_contact', contact, sessionStorage);
 };
 
+// The fields of every picked major (sent as major_groups).
+function syncGroups() { F.groups = [...new Set(F.majors.map((id) => (C.majors.find((m) => m.id === id) || {}).group).filter(Boolean))]; }
 const chip = (field, id, label, on, extra = '') => `<button type="button" class="chip" data-field="${field}" data-id="${esc(id)}" aria-pressed="${on}" ${extra}>${on ? icon('check', 15) : ''}<span>${esc(label)}</span></button>`;
 const single = (field, list, title) => `<fieldset class="q"><legend>${esc(t(title))}</legend><div class="chips">${opts(list).map((o) => chip(field, o.id, L(o), F[field] === o.id)).join('')}</div></fieldset>`;
 
+// Country chips first; the chosen country opens its cities; "Other" opens an optional text box.
+function locationHtml() {
+  const country = single('country', 'country', 'f_q_city');
+  const cities = F.country && F.country !== 'other' && opts('city_' + F.country).length
+    ? `<div class="q q--sub" role="group" aria-label="${esc(t('f_q_city2'))}" data-cities="${esc(F.country)}"><p class="q__subt">${icon('pin', 15)} ${esc(t('f_q_city2'))}</p><div class="chips">${opts('city_' + F.country).map((o) => chip('city', o.id, L(o), F.city === o.id)).join('')}</div></div>` : '';
+  const free = F.country === 'other' || F.city === 'other'
+    ? `<label class="field field--wide field--loc"><span>${esc(t(F.country === 'other' ? 'f_country_other' : 'f_city_other'))}</span><input name="cityOther" autocomplete="address-level2" maxlength="80" value="${esc(F.cityOther || '')}"></label>` : '';
+  return country + cities + free;
+}
 function stepHtml(n) {
   if (n === 0) return single('who', 'who', 'f_q_who') + single('stage', 'stage', 'f_q_stage') + (needsSystem() ? single('system', 'system', 'f_q_system') : '');
   if (n === 1) return single('degree', 'degree', 'f_q_degree') + single('grades', 'grades', 'f_q_grades') + single('english', 'english', 'f_q_english');
   if (n === 2) {
+    // Several fields and several majors can be chosen; only one field is open at a time to keep the step short.
     const groups = C.majorGroups.map((g) => {
-      const on = F.groups.includes(g.id), count = C.majors.filter((m) => m.group === g.id && F.majors.includes(m.id)).length;
-      return `<button type="button" class="chip chip--group" data-group="${esc(g.id)}" aria-pressed="${on}" aria-expanded="${on}">${icon(g.icon || 'gear', 18)}<span>${esc(L(g))}</span>${count ? `<em>${count}</em>` : ''}</button>`;
+      const open = F.openGroup === g.id, count = C.majors.filter((m) => m.group === g.id && F.majors.includes(m.id)).length;
+      return `<button type="button" class="chip chip--group${open ? ' is-open' : ''}" data-group="${esc(g.id)}" aria-pressed="${count > 0}" aria-expanded="${open}">${icon(g.icon || 'gear', 18)}<span>${esc(L(g))}</span>${count ? `<em>${count}</em>` : ''}</button>`;
     }).join('');
-    const subs = F.groups.map((gid) => {
-      const g = C.majorGroups.find((x) => x.id === gid); if (!g) return '';
-      const ms = C.majors.filter((m) => m.group === gid);
-      return `<div class="subchips" data-sub="${esc(gid)}"><p class="subchips__t">${icon(g.icon || 'gear', 16)} ${esc(L(g))}</p><div class="chips">${ms.map((m) => chip('majors', m.id, L(m), F.majors.includes(m.id))).join('')}</div></div>`;
-    }).join('');
+    const g = C.majorGroups.find((x) => x.id === F.openGroup);
+    const sub = g ? `<div class="subchips" data-sub="${esc(g.id)}"><p class="subchips__t">${icon(g.icon || 'gear', 16)} ${esc(L(g))}</p><div class="chips">${C.majors.filter((m) => m.group === g.id).map((m) => chip('majors', m.id, L(m), F.majors.includes(m.id))).join('')}</div></div>` : '';
+    const picked = F.majors.map((id) => C.majors.find((m) => m.id === id)).filter(Boolean);
+    const pickedRow = picked.length ? `<div class="picked"><span class="picked__t">${esc(t('f_picked_majors'))}</span>${picked.map((m) => `<button type="button" class="chip chip--sm chip--picked" data-field="majors" data-id="${esc(m.id)}" aria-pressed="true" aria-label="${esc(L(m))} ×"><span>${esc(L(m))}</span>${icon('x', 13)}</button>`).join('')}</div>` : '';
     return `<fieldset class="q"><legend>${esc(t('f_q_majors'))}</legend><p class="hint">${esc(t('f_h_majors'))}</p>
-      <div class="chips">${groups}${chip('notSure', 'yes', t('f_not_sure'), F.notSure)}</div></fieldset><div class="subs">${subs}</div>`;
+      <div class="chips">${groups}${chip('notSure', 'yes', t('f_not_sure'), F.notSure)}</div></fieldset>${pickedRow}<div class="subs">${sub}</div>`;
   }
   if (n === 3) {
     const yn = `<fieldset class="q"><legend>${esc(t('f_q_unitarget'))}</legend><div class="chips">${chip('uniTarget', 'yes', t('f_yes'), F.uniTarget === 'yes')}${chip('uniTarget', 'no', t('f_no'), F.uniTarget === 'no')}</div></fieldset>`;
@@ -502,7 +512,7 @@ function stepHtml(n) {
         <label class="field"><span>${esc(t('f_email'))} <small>${esc(t('f_email_opt'))}</small></span><input name="email" type="email" autocomplete="email" dir="ltr" value="${esc(F.email)}"></label>
         <label class="hp" aria-hidden="true">Website<input name="hp" tabindex="-1" autocomplete="off"></label>
       </div></fieldset>
-      ${single('city', 'city', 'f_q_city')}${F.city === 'other' || F.city === 'other_sa' ? `<label class="field field--wide"><span>${esc(t('f_city_other'))}</span><input name="cityOther" autocomplete="address-level2" maxlength="80" value="${esc(F.cityOther || '')}" required></label>` : ''}${single('mode', 'mode', 'f_q_mode')}${single('time', 'time', 'f_q_time')}${cons}
+      ${locationHtml()}${single('mode', 'mode', 'f_q_mode')}${single('time', 'time', 'f_q_time')}${cons}
       <label class="check check--consent"><input type="checkbox" name="consent" ${F.consent ? 'checked' : ''}><span>${esc(t('f_consent'))} <button type="button" class="linkbtn" data-privacy>${esc(t('f_privacy_link'))}</button>.</span></label>`;
   }
   return '';
@@ -533,20 +543,21 @@ function onFormClick(e) {
   if (b.hasAttribute('data-next') && b.type === 'button') { next(); return; }
   if (b.dataset.group) {
     const g = b.dataset.group;
-    // One field at a time: opening a field closes the other one and drops its majors.
-    if (F.groups.includes(g)) { F.groups = []; F.majors = []; }
-    else { F.groups = [g]; F.majors = F.majors.filter((m) => (C.majors.find((x) => x.id === m) || {}).group === g); F.notSure = false; }
-    save(); renderForm();
+    // Opening a field closes the open one but keeps every major already picked.
+    F.openGroup = F.openGroup === g ? '' : g;
+    if (F.openGroup) F.notSure = false;
+    syncGroups(); save(); renderForm();
     const sub = $(`[data-sub="${g}"]`); if (sub) sub.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
     return;
   }
   const field = b.dataset.field; if (!field) return;
   const id = b.dataset.id;
-  if (field === 'majors' || field === 'unis') F[field] = toggle(F[field], id);
-  else if (field === 'notSure') { F.notSure = !F.notSure; if (F.notSure) { F.groups = []; F.majors = []; } }
+  if (field === 'majors' || field === 'unis') { F[field] = toggle(F[field], id); if (field === 'majors') { if (F.majors.length) F.notSure = false; syncGroups(); } }
+  else if (field === 'notSure') { F.notSure = !F.notSure; if (F.notSure) { F.groups = []; F.majors = []; F.openGroup = ''; } }
   else {
     F[field] = id;
     if (field === 'degree') F.degreeAuto = false;
+    if (field === 'country') { F.city = ''; F.cityOther = ''; }
     if (field === 'uniTarget' && id === 'no') F.unis = [];
     if (field === 'stage' && !SCHOOL_STAGES.includes(id)) F.system = '';
     if (field === 'stage') {
@@ -560,7 +571,8 @@ function onFormClick(e) {
   const y = window.scrollY; renderForm(); window.scrollTo(0, y);
   if (field === 'city') refreshPlace();
   if (field === 'consultant') refreshTeam();
-  if (field === 'city' && (id === 'other' || id === 'other_sa')) { const inp = $('[name="cityOther"]'); if (inp) inp.focus({ preventScroll: true }); }
+  if (field === 'country') refreshPlace();
+  if ((field === 'city' && id === 'other') || (field === 'country' && id === 'other')) { const inp = $('[name="cityOther"]'); if (inp) inp.focus({ preventScroll: true }); }
 }
 function onFormInput(e) {
   const el = e.target;
@@ -606,7 +618,6 @@ function validate() {
     if (!normPhone(F.phone)) return t('f_err_phone');
     if (!F.waSame && F.whatsapp && !normPhone(F.whatsapp)) return t('f_err_phone');
     if (F.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.trim())) return t('f_err_email');
-    if ((F.city === 'other' || F.city === 'other_sa') && String(F.cityOther || '').trim().length < 2) return t('f_err_city');
     if (!F.consent) return t('f_err_consent');
   }
   return '';
@@ -619,6 +630,11 @@ function next() {
 }
 
 /* ---- submit ---- */
+function locationLabel(l) {
+  const c = optLabel('country', F.country, l), city = F.country ? optLabel('city_' + F.country, F.city, l) : '';
+  const extra = String(F.cityOther || '').trim();
+  return [c, city && F.city !== 'other' ? city : '', (F.city === 'other' || F.country === 'other') && extra ? extra : ''].filter(Boolean).join(' · ');
+}
 const labelsFor = (l) => ({
   who: optLabel('who', F.who, l), stage: optLabel('stage', F.stage, l), curriculum: F.system ? optLabel('system', F.system, l) : '', degree: optLabel('degree', F.degree, l), grades: optLabel('grades', F.grades, l), english: optLabel('english', F.english, l),
   major_groups: F.groups.map((g) => { const x = C.majorGroups.find((y) => y.id === g); return x ? x[l] || x.ar : g; }).join('، '),
@@ -626,7 +642,7 @@ const labelsFor = (l) => ({
   universities: F.unis.map((u) => { const x = C.universities.find((y) => y.id === u); return x ? (x.short) : u; }).join('، '),
   uni_target: F.uniTarget === 'yes' ? (l === 'ar' ? 'نعم' : 'Yes') : (l === 'ar' ? 'لا، يحتاج إلى ترشيح' : 'No, needs suggestions'),
   budget: optLabel('budget', F.budget, l), intake: optLabel('intake', F.intake, l), recognition: optLabel('recognition', F.recognition, l), funding: optLabel('funding', F.funding, l),
-  city: (F.city === 'other' || F.city === 'other_sa') && F.cityOther ? `${optLabel('city', F.city, l)}: ${String(F.cityOther).trim()}` : optLabel('city', F.city, l), consult_mode: optLabel('mode', F.mode, l), best_time: optLabel('time', F.time, l),
+  city: locationLabel(l),
   preferred_consultant: F.consultant && F.consultant !== 'any' ? L(C.team.find((m) => m.id === F.consultant) || {}, 'name') : (l === 'ar' ? 'أي مستشار' : 'Anyone')
 });
 const makeId = () => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `R${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; };
@@ -658,7 +674,7 @@ async function submit(e) {
     major_groups: F.groups, majors: F.notSure ? ['not_sure'] : F.majors, uni_target: F.uniTarget, universities: F.unis,
     budget: F.budget, intake: F.intake, recognition: F.recognition, funding: F.funding,
     full_name: F.name.trim(), student_name: F.studentName.trim(), phone: normPhone(F.phone), whatsapp: F.waSame ? normPhone(F.phone) : normPhone(F.whatsapp),
-    email: F.email.trim(), city: F.city, city_detail: F.city === 'other' || F.city === 'other_sa' ? String(F.cityOther || '').trim() : '', consult_mode: F.mode, best_time: F.time, preferred_consultant: F.consultant || 'any',
+    email: F.email.trim(), city: F.city, country: F.country, city_detail: F.city === 'other' || F.country === 'other' ? String(F.cityOther || '').trim() : '', consult_mode: F.mode, best_time: F.time, preferred_consultant: F.consultant || 'any',
     consent: true, consent_at: new Date().toISOString(), hp: F.hp,
     device: isMobile() ? 'mobile' : 'desktop', user_agent: navigator.userAgent.slice(0, 180),
     labels: labelsFor('ar'), labels_en: labelsFor('en'), ...TRACK
