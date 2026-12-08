@@ -128,6 +128,22 @@ ok(mails.length === before + 1, 'second report re-sent the same leads');
 api.testEmail();
 ok(mails.length === before + 2, 'testEmail did not send');
 
+// ---- short form, then the optional details update the same row
+const short = { lead_id: 'SHORT1', lang: 'ar', who: 'student', stage: 'g12', full_name: 'سلمان', phone: '966511112222', whatsapp: '966511112222', consent: true, majors: [], major_groups: [], universities: [], utm_source: 'snapchat', source_code: 'SC-dec' };
+const s1 = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(short) } }).body);
+ok(s1.ok && !s1.updated, 'short form lead rejected: ' + JSON.stringify(s1));
+const LH = () => ss.getSheetByName('Leads').data[0];
+const shortRow = () => ss.getSheetByName('Leads').data.find((r) => r[0] === 'SHORT1');
+ok(shortRow() && shortRow()[LH().indexOf('source_code')] === 'SC-dec', 'source_code not stored');
+const rowsBefore = ss.getSheetByName('Leads').data.length;
+const up = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, short, { update: true, intake: '2027_09', budget: '35_60', majors: ['eng_mech'], major_groups: ['eng'], email: 'a@b.co' })) } }).body);
+ok(up.ok && up.updated, 'details update failed: ' + JSON.stringify(up));
+ok(ss.getSheetByName('Leads').data.length === rowsBefore, 'details update added a row');
+ok(shortRow()[LH().indexOf('majors')] === 'هندسة ميكانيكية' && shortRow()[LH().indexOf('email')] === 'a@b.co' && shortRow()[LH().indexOf('intake')], 'details not written to the row');
+ok(shortRow()[LH().indexOf('full_name')] === 'سلمان', 'update changed the name');
+const upOther = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, short, { update: true, phone: '966533334444', whatsapp: '966533334444' })) } }).body);
+ok(upOther.ok && !upOther.updated, 'another phone could update someone else\'s lead');
+
 console.log(`checks: ${checks}, failures: ${fails.length}`);
 if (fails.length) console.log(fails.join('\n'));
 process.exitCode = fails.length ? 1 : 0;

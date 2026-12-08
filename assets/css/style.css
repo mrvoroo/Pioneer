@@ -73,7 +73,7 @@ main, .site-footer { position: relative; z-index: 2; }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 20; padding-top: 14px; }
 .header__in { display: flex; align-items: center; gap: 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(7, 11, 29, .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
-.brand .logo { width: 44px; height: 30px; }
+.brand .logo { width: auto; height: 36px; display: block; }
 .brand span { display: grid; line-height: 1.15; }
 .brand b { font-family: var(--f-display); font-size: 18px; }
 .brand small { color: var(--faint); font-size: 12px; }
@@ -410,3 +410,21 @@ html[lang="en"] .kicker { text-transform: uppercase; letter-spacing: .08em; font
 .q__subt svg { color: var(--gold); }
 .field--loc { margin: -6px 0 22px; }
 @media (max-width: 640px) { .fnav [data-back] { flex: 0 0 auto; padding-inline: 18px; } .fnav .btn--gold { flex: 1 1 auto; } }
+
+/* Team photos */
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+/* Optional details after the lead is sent */
+.success--top { padding-bottom: 4px; }
+.extras__head { margin: 18px 0 6px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; }
+.extras__head .kicker { margin-bottom: 6px; }
+
+/* Floating WhatsApp button (its message carries the visitor's source code) */
+.wa-float { position: fixed; z-index: 26; inset-inline-end: 18px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 12px; border-radius: 999px; background: #25d366; color: #fff; box-shadow: 0 12px 30px -10px rgba(37, 211, 102, .8); font-weight: 700; font-size: 14px; }
+.wa-float:hover { color: #fff; transform: translateY(-2px); }
+.wa-float span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .35s var(--ease); }
+.wa-float:hover span, .wa-float:focus-visible span { max-width: 220px; }
+.wa-float { transition: opacity .3s, transform .3s var(--ease); }
+.wa-float.is-off { opacity: 0; pointer-events: none; transform: scale(.6); }
+@media (max-width: 860px) { .wa-float { bottom: 84px; inset-inline-end: 12px; padding: 11px; } }

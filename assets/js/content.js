@@ -3,7 +3,7 @@
    the sheet, the leads database and the CRM all refer to them. */
 window.RIHLA_DEFAULTS = {
   settings: {
-    whatsapp_number: '966590873178',
+    whatsapp_number: '966538275929',
     booking_url: '',
     office_map_url: 'https://maps.app.goo.gl/RCoKTTszZ73nSS8E8',
     instagram_url: 'https://www.instagram.com/pioneer4ss_sa/',
@@ -13,14 +13,15 @@ window.RIHLA_DEFAULTS = {
     ga4_id: '',
     meta_pixel_id: '',
     snap_pixel_id: '',
+    tiktok_pixel_id: '',
     response_promise_hours: '24',
     google_rating: '4.9',
     google_reviews: '14',
   },
 
   texts: {
-    brand: { ar: 'الدراسة في ماليزيا', en: 'Study in Malaysia' },
-    brand_sub: { ar: 'مستشارو Pioneer للدراسة في ماليزيا', en: 'Pioneer study-abroad consultants' },
+    brand: { ar: 'Pioneer', en: 'Pioneer' },
+    brand_sub: { ar: 'للخدمات التعليمية · الدراسة في ماليزيا', en: 'Education Services · Study in Malaysia' },
     nav_journey: { ar: 'الرحلة', en: 'The journey' },
     nav_unis: { ar: 'الجامعات', en: 'Universities' },
     nav_parents: { ar: 'لولي الأمر', en: 'For parents' },
@@ -35,8 +36,8 @@ window.RIHLA_DEFAULTS = {
     hero_sub: { ar: 'نرافقك خطوة بخطوة: نختار معك التخصص والجامعة المعترف بها، ونُعدّ أوراقك وتأشيرتك، ونستقبلك في المطار. والاستشارة الأولى مجانية.', en: 'We walk with you step by step: the right major and a recognised university, your papers and visa, and a welcome at the airport. The first consultation is free.' },
     hero_cta: { ar: 'احجز استشارتك المجانية', en: 'Book your free consultation' },
     hero_cta2: { ar: 'تعرّف على الرحلة', en: 'See the journey' },
-    stat1_n: { ar: '10+', en: '10+' }, stat1_l: { ar: 'سنوات خبرة', en: 'years of experience' },
-    stat2_n: { ar: '4,000+', en: '4,000+' }, stat2_l: { ar: 'طالب قُبلوا في جامعات ماليزيا', en: 'students admitted to Malaysian universities' },
+    stat1_n: { ar: '12+', en: '12+' }, stat1_l: { ar: 'سنوات خبرة', en: 'years of experience' },
+    stat2_n: { ar: '5,000+', en: '5,000+' }, stat2_l: { ar: 'طالب رافقناهم للدراسة في ماليزيا', en: 'students we have guided to Malaysia' },
     stat3_n: { ar: '50+', en: '50+' }, stat3_l: { ar: 'جامعة نحن وكلاء معتمدون لديها', en: 'universities we are certified agents for' },
     stat4_n: { ar: 'UTM', en: 'UTM' }, stat4_l: { ar: 'الوكيل الذهبي للجامعة', en: 'Gold Agent of the university' },
     stats_note: { ar: 'أرقام Pioneer للخدمات التعليمية', en: 'Figures from Pioneer Education Services' },
@@ -122,8 +123,8 @@ window.RIHLA_DEFAULTS = {
     t_whatsapp: { ar: 'واتساب', en: 'WhatsApp' },
 
     f_kicker: { ar: 'ابدأ رحلتك', en: 'Start your journey' },
-    f_title: { ar: 'دقيقتان… ويتواصل معك مستشار خلال 24 ساعة.', en: 'Two minutes, and a consultant contacts you within 24 hours.' },
-    f_body: { ar: 'إجاباتك تساعد المستشار على تجهيز خيارات تناسب معدلك وميزانيتك قبل الاستشارة المجانية.', en: 'Your answers help the consultant prepare options for your grades and budget before your free consultation.' },
+    f_title: { ar: 'أقل من دقيقة… ويتواصل معك مستشار خلال 24 ساعة.', en: 'Under a minute, and a consultant contacts you within 24 hours.' },
+    f_body: { ar: 'سؤالان سريعان واسمك ورقمك فقط، والاستشارة الأولى مجانية.', en: 'Two quick questions, your name and number. The first consultation is free.' },
     f_step: { ar: 'خطوة', en: 'Step' }, f_of: { ar: 'من', en: 'of' },
     f_next: { ar: 'التالي', en: 'Next' }, f_back: { ar: 'رجوع', en: 'Back' }, f_submit: { ar: 'احجز استشارتي المجانية', en: 'Book my free consultation' },
     f_sending: { ar: 'جارٍ الإرسال…', en: 'Sending…' },
@@ -215,8 +216,18 @@ window.RIHLA_DEFAULTS = {
     f_city_other: { ar: 'اكتب اسم مدينتك (اختياري)', en: 'Type your city (optional)' },
     f_err_city: { ar: 'يُرجى كتابة مدينتك أو دولتك.', en: 'Please type your city or country.' },
     nav_results: { ar: 'قبولات طلابنا', en: 'Our acceptances' },
-    consent_yes: { ar: 'موافق', en: 'Agree' }, consent_no: { ar: 'لا شكرًا', en: 'No thanks' }
+    consent_yes: { ar: 'موافق', en: 'Agree' }, consent_no: { ar: 'لا شكرًا', en: 'No thanks' },
+    x_title: { ar: 'اختياري: ساعدنا نجهّز لك خيارات قبل المكالمة', en: 'Optional: help us prepare options before the call' },
+    x_body: { ar: 'كلما أجبت أكثر، جهّز مستشارك جامعات وتكلفة تناسبك قبل أن يتصل بك. يمكنك التخطي.', en: 'The more you answer, the better your consultant can prepare universities and costs before calling you. You can skip this.' },
+    x_send: { ar: 'أرسل التفاصيل', en: 'Send details' },
+    x_skip: { ar: 'تخطَّ', en: 'Skip' },
+    x_saved: { ar: 'شكرًا، أضفنا تفاصيلك إلى طلبك.', en: 'Thanks, your details were added to your request.' },
+    wa_float: { ar: 'تواصل معنا على واتساب', en: 'Chat with us on WhatsApp' },
+    wa_code: { ar: 'كود', en: 'Code' }
   },
+
+  /* Texts the code owns: the sheet cannot override these (company name and the verified figures). */
+  lockedTexts: ['brand', 'brand_sub', 'stat1_n', 'stat1_l', 'stat2_n', 'stat2_l', 'f_title', 'f_body'],
 
   universityTypes: [
     { id: 'public', ar: 'حكومية', en: 'Public', desc_ar: 'جامعات تملكها الدولة، وهي الأعلى تصنيفًا والأقل تكلفة، وشروط القبول فيها أعلى.', desc_en: 'State-owned, highest ranked and lowest cost, with higher entry requirements.', cost_ar: 'حوالي 3,500–5,500$ سنويًا', cost_en: 'about $3,500–5,500 a year', fit_ar: 'معدل 80% فأعلى، وميزانية محدودة', fit_en: '80%+ grades and a tighter budget' },
@@ -448,9 +459,9 @@ window.RIHLA_DEFAULTS = {
   ],
 
   team: [
-    { id: 'ahmad', name_ar: 'أحمد أحمد', name_en: 'Ahmad Ahmad', role_ar: 'مستشار تعليمي', role_en: 'Education consultant', whatsapp: '', receives_leads: true },
-    { id: 'asmaa', name_ar: 'أسماء علي', name_en: 'Asmaa Ali', role_ar: 'مستشارة تعليمية', role_en: 'Education consultant', whatsapp: '', receives_leads: true },
-    { id: 'ashraf', name_ar: 'م. أشرف', name_en: 'Eng. Ashraf', role_ar: 'مستشار تعليمي', role_en: 'Education consultant', whatsapp: '', receives_leads: true }
+    { id: 'ahmad', name_ar: 'م. أحمد أحمد', name_en: 'Eng. Ahmad Ahmad', role_ar: 'مستشار تعليمي', role_en: 'Education consultant', whatsapp: '', receives_leads: true, photo: 'assets/img/team/ahmad.webp' },
+    { id: 'asmaa', name_ar: 'أسماء علي', name_en: 'Asmaa Ali', role_ar: 'مستشارة تعليمية', role_en: 'Education consultant', whatsapp: '', receives_leads: true, photo: 'assets/img/team/asmaa.webp' },
+    { id: 'ashraf', name_ar: 'م. أشرف جلالة', name_en: 'Eng. Ashraf Galala', role_ar: 'مدير فرع الرياض', role_en: 'Riyadh branch manager', whatsapp: '', receives_leads: true, photo: 'assets/img/team/ashraf.webp' }
   ],
 
   /* Real photos from Pioneer's own site. Replace or add links in the sheet's Gallery tab. */

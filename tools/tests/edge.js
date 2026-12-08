@@ -135,8 +135,8 @@ const goTo = (p, id) => p.evaluate((id) => document.getElementById(id).scrollInt
     for (const id of IDS) { await goTo(p, id); await p.waitForTimeout(120); }
     const s = await state(p);
     ok(canvasGone && s.dbg === null && s.scene === s.centre, `${lang} no-webgl: canvasGone=${canvasGone} scene=${s.scene} centre=${s.centre}`);
-    await p.click('[data-field="who"][data-id="student"]'); await p.click('[data-field="stage"][data-id="g12"]'); await p.click('[data-field="system"][data-id="arabic"]'); await p.click('[data-next]');
-    ok(await p.isVisible('[data-field="degree"]'), `${lang} no-webgl: form does not advance`);
+    await p.click('[data-field="who"][data-id="student"]'); await p.click('[data-field="stage"][data-id="g12"]'); await p.click('[data-next]');
+    ok(await p.isVisible('[name="phone"]'), `${lang} no-webgl: form does not advance`);
     ok(!p.errs.length, `${lang} no-webgl errors: ${p.errs.join(' | ')}`);
     await p.context().close();
   }

@@ -34,7 +34,7 @@ const LEAD_COLUMNS = [
   ['consent', 'الموافقة'], ['consent_at', 'وقت الموافقة'], ['updated_at', 'آخر تحديث'], ['raw_json', 'البيانات الخام'],
   ['curriculum', 'نظام الشهادة الثانوية'],
   ['city_detail', 'المدينة أو الدولة (مكتوبة)'], ['wa_template', 'قالب رسالة الواتساب'], ['whatsapp_link', 'رابط واتساب برسالة جاهزة'],
-  ['report_sent', 'دخل في التقرير اليومي'], ['country', 'الدولة']
+  ['report_sent', 'دخل في التقرير اليومي'], ['country', 'الدولة'], ['source_code', 'كود المصدر']
 ];
 
 // The config tabs: [sheet name, columns, Arabic description]. Seed rows come from the site's content.js.
@@ -140,7 +140,9 @@ function doPost(e) {
   try {
     ss = SpreadsheetApp.getActive();
     const sh = ss.getSheetByName('Leads') || setupLeads_(ss);
-    const idx = headerIndex_(sh);
+    let idx = headerIndex_(sh);
+    // Sheets made before the source-code column get it on the first new lead.
+    if (!idx.source_code && sh.getLastColumn() > 0) { sh.getRange(1, sh.getLastColumn() + 1).setValue('source_code'); idx = headerIndex_(sh); }
     id = String(data.lead_id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 24) || makeId_();
     // The same submission sent twice (double tap, retry) keeps one row.
     if (sh.getLastRow() > 1) {
@@ -150,7 +152,11 @@ function doPost(e) {
       if (at !== -1) {
         // Same id and same phone = a retry of the same lead. Same id from another phone = a new lead with a fresh id.
         const prev = String(sh.getRange(at + 2, idx.phone).getValue()).replace(/\D/g, '');
-        if (prev === phone) return json_({ ok: true, id: id, duplicate: true });
+        if (prev === phone) {
+          // The optional details the visitor adds after sending the short form update the same row.
+          if (data.update) { updateLead_(ss, sh, idx, at + 2, data); return json_({ ok: true, id: id, updated: true }); }
+          return json_({ ok: true, id: id, duplicate: true });
+        }
         id = makeId_();
       }
     }
@@ -177,7 +183,8 @@ function doPost(e) {
       ref: data.ref, landing_page: data.landing_page, referrer: data.referrer, device: data.device,
       consent: YES, consent_at: data.consent_at, updated_at: now,
       raw_json: JSON.stringify(stripLabels_(data)).slice(0, 45000),
-      city_detail: String(data.city_detail || '').slice(0, 80)
+      city_detail: String(data.city_detail || '').slice(0, 80),
+      source_code: data.source_code || ''
     };
     msg = buildWaMessage_(data, row, assigned);
     row.wa_template = msg.key;
@@ -201,6 +208,22 @@ function doPost(e) {
   return json_({ ok: true, id: id, score: scored.label, whatsapp: (assigned && assigned.whatsapp) || settings_().whatsapp_number || '' });
 }
 
+// Writes the optional answers sent after the short form into the lead's existing row (empty answers never erase anything).
+function updateLead_(ss, sh, idx, rowNum, data) {
+  const lb = labels_(ss, data, 'ar'), scored = score_(data);
+  const set = {
+    curriculum: lb.curriculum, degree: lb.degree, grades: lb.grades, english: lb.english,
+    major_groups: lb.major_groups, majors: data.majors.length ? lb.majors : '',
+    budget: lb.budget, intake: lb.intake, recognition: lb.recognition, funding: lb.funding,
+    city: lb.city, country: lb.country, city_detail: String(data.city_detail || '').slice(0, 80),
+    consult_mode: lb.consult_mode, best_time: lb.best_time, email: data.email,
+    score: scored.label, score_points: scored.points, updated_at: new Date(),
+    raw_json: JSON.stringify(stripLabels_(data)).slice(0, 45000)
+  };
+  Object.keys(set).forEach((k) => { if (idx[k] && set[k] !== '' && set[k] !== undefined && set[k] !== null) sh.getRange(rowNum, idx[k]).setValue(safe_(set[k])); });
+  SpreadsheetApp.flush();
+}
+
 // Shapes the incoming JSON: short strings, ids made of safe characters, lists as arrays of ids.
 function clean_(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('bad');
@@ -216,6 +239,8 @@ function clean_(d) {
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'ref', 'consent_at'].forEach((k) => { out[k] = str(d[k], 120); });
   ['landing_page', 'referrer'].forEach((k) => { out[k] = str(d[k], 300); });
   out.consent = d.consent === true;
+  out.update = d.update === true;
+  out.source_code = str(d.source_code, 40).replace(/[^\w-]/g, '');
   out.hp = str(d.hp, 50);
   return out;
 }

@@ -1,5 +1,5 @@
 // Rihla Malaysia: page rendering, the scroll story, and the lead form.
-import { createWorld } from './world.js?v=20261111c';
+import { createWorld } from './world.js?v=20261208a';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -28,12 +28,20 @@ function mergeConfig(remote) {
   });
   const safeImg = (x) => x && /^(https:\/\/|assets\/img\/)[^\s"'<>()]+$/.test(String(x.src || ''));
   ['gallery', 'accepted', 'testimonials'].forEach((key) => { if (Array.isArray(remote[key])) remote[key] = remote[key].filter(safeImg); });
+  const locked = new Set(DEF.lockedTexts || []);
   if (remote.texts) Object.entries(remote.texts).forEach(([k, v]) => {
-    if (!v) return;
+    if (!v || locked.has(k)) return;
     next.texts[k] = { ar: v.ar || (next.texts[k] && next.texts[k].ar) || '', en: v.en || (next.texts[k] && next.texts[k].en) || '' };
   });
   ['universityTypes', 'universities', 'majorGroups', 'majors', 'options', 'team', 'gallery', 'accepted', 'testimonials'].forEach((key) => {
     if (Array.isArray(remote[key])) next[key] = remote[key];
+  });
+  // Team rows from the sheet keep what the sheet has no column for (photo) from the defaults.
+  next.team = next.team.map((m) => {
+    const d = (DEF.team || []).find((x) => x.id === m.id) || {};
+    const out = Object.assign({}, m);
+    Object.entries(d).forEach(([k, v]) => { if (out[k] === undefined || out[k] === '') out[k] = v; });
+    return out;
   });
   C = next;
 }
@@ -130,7 +138,7 @@ const ICONS = {
   question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/>'
 };
 const icon = (n, s = 20) => `<svg class="ic${n === 'arrow' ? ' ic--dir' : ''}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-const logo = () => `<svg class="logo" viewBox="0 0 48 32" aria-hidden="true"><path d="M4 26 Q24 -6 44 26" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/><circle cx="4" cy="26" r="3.4" fill="#19c3b1"/><circle cx="44" cy="26" r="3.4" fill="#f5b942"/><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#19c3b1"/><stop offset="1" stop-color="#f5b942"/></linearGradient></defs></svg>`;
+const logo = () => '<img class="logo" src="assets/img/pioneer-mark.png" width="58" height="96" alt="" aria-hidden="true">';
 
 /* ---------------- Tracking where the visitor came from ---------------- */
 const TRACK = (() => {
@@ -265,9 +273,9 @@ function teamHtml() {
   const cards = C.team.map((m) => {
     const name = L(m, 'name'), wa = (m.whatsapp || '').replace(/\D/g, '');
     const picked = F.consultant === m.id, takes = m.receives_leads !== false && String(m.receives_leads) !== 'false';
-    return `<li class="member${picked ? ' is-picked' : ''}"><span class="avatar" aria-hidden="true">${esc(initials(name))}</span><b>${esc(name)}</b><span>${esc(L(m, 'role'))}</span>
+    return `<li class="member${picked ? ' is-picked' : ''}"><span class="avatar" aria-hidden="true">${/^(https:\/\/|assets\/img\/)[^\s"'<>()]+$/.test(m.photo || '') ? `<img src="${esc(m.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : esc(initials(name))}</span><b>${esc(name)}</b><span>${esc(L(m, 'role'))}</span>
       <div class="member__acts">${takes ? `<button type="button" class="btn ${picked ? 'btn--gold' : 'btn--ghost'} btn--sm" data-pick="${esc(m.id)}" aria-pressed="${picked}">${icon(picked ? 'check' : 'arrow', 16)}${esc(picked ? t('t_picked') : t('t_pick'))}</button>` : ''}
-      ${wa ? `<a class="btn btn--ghost btn--sm" href="https://wa.me/${wa}?text=${encodeURIComponent(t('wa_intro'))}" target="_blank" rel="noopener">${icon('wa', 18)}${esc(t('t_whatsapp'))}</a>` : ''}</div></li>`;
+      ${wa ? `<a class="btn btn--ghost btn--sm" href="https://wa.me/${wa}?text=${encodeURIComponent(`${t('wa_intro')}\n\n${t('wa_code')}: ${sourceCode()}`)}" target="_blank" rel="noopener" data-wa-click>${icon('wa', 18)}${esc(t('t_whatsapp'))}</a>` : ''}</div></li>`;
   }).join('');
   return `<section class="scene scene--team" id="team" data-scene="team"><div class="wrap"><div class="panel panel--wide reveal">${kicker('t_kicker')}<h2>${esc(t('t_title'))}</h2><p>${esc(t('t_body'))}</p><ul class="team">${cards}</ul></div></div></section>`;
 }
@@ -435,24 +443,27 @@ function footerHtml() {
 }
 
 /* ---------------- The lead form ---------------- */
-const STEP_COUNT = 6;
+// Two short steps before the lead is saved; everything else is optional after it is sent (EXTRA).
+const STEP_COUNT = 2;
+const EXTRA = STEP_COUNT, DONE = STEP_COUNT + 1;
 const SCHOOL_STAGES = ['g11', 'g12', 'hs_grad'];
 const needsSystem = () => SCHOOL_STAGES.includes(F.stage);
 const BLANK_F = () => ({
   step: 0, who: '', stage: '', system: '', degree: '', grades: '', english: '', groups: [], openGroup: '', majors: [], notSure: false,
   uniTarget: '', unis: [], budget: '', intake: '', recognition: '', funding: '',
-  name: '', studentName: '', cityOther: '', phone: '', waSame: true, whatsapp: '', email: '', country: '', city: '', mode: '', time: '', consultant: '', consent: false, hp: ''
+  name: '', studentName: '', cityOther: '', phone: '', waSame: true, whatsapp: '', email: '', country: '', city: '', mode: '', time: '', consultant: '', consent: false, hp: '', consentAt: '', sentPhone: '', sentWa: ''
 });
 // Answers are kept as a draft on this device; contact details only for this browser tab (sessionStorage).
 const CONTACT_KEYS = ['name', 'studentName', 'cityOther', 'phone', 'whatsapp', 'email'];
 const F = Object.assign(BLANK_F(), store.get('rihla_form') || {}, store.get('rihla_contact', sessionStorage) || {});
 CONTACT_KEYS.forEach((k) => { if (typeof F[k] !== 'string') F[k] = ''; });
-if (F.step > 5) F.step = 0;
+if (F.step > STEP_COUNT - 1) F.step = 0;
 // Drafts saved before the country question: an old Saudi city answer still means Saudi Arabia.
 if (F.city && !F.country) { if (['riyadh', 'jeddah', 'makkah', 'madinah', 'eastern', 'qassim', 'south'].includes(F.city)) F.country = 'sa'; else F.city = ''; }
 if (!Array.isArray(F.groups)) F.groups = [];
 let leadId = '';
 const save = () => {
+  if (F.step >= EXTRA) return; // the lead is already sent: nothing to keep as a draft
   const { hp, ...rest } = F, contact = {};
   CONTACT_KEYS.forEach((k) => { contact[k] = rest[k]; delete rest[k]; });
   store.set('rihla_form', rest); store.set('rihla_contact', contact, sessionStorage);
@@ -473,9 +484,21 @@ function locationHtml() {
   return country + cities + free;
 }
 function stepHtml(n) {
-  if (n === 0) return single('who', 'who', 'f_q_who') + single('stage', 'stage', 'f_q_stage') + (needsSystem() ? single('system', 'system', 'f_q_system') : '');
-  if (n === 1) return single('degree', 'degree', 'f_q_degree') + single('grades', 'grades', 'f_q_grades') + single('english', 'english', 'f_q_english');
-  if (n === 2) {
+  if (n === 0) return single('who', 'who', 'f_q_who') + single('stage', 'stage', 'f_q_stage');
+  if (n === 1) return contactHtml();
+  return '';
+}
+// After the lead is saved: the rest of the old form, all optional, sent as an update to the same lead.
+function extrasHtml() {
+  return `<div class="extras__head"><p class="kicker">${esc(t('x_title'))}</p><p class="hint">${esc(t('x_body'))}</p></div>`
+    + (needsSystem() ? single('system', 'system', 'f_q_system') : '')
+    + single('degree', 'degree', 'f_q_degree') + majorsHtml() + single('intake', 'intake', 'f_q_intake')
+    + single('budget', 'budget', 'f_q_budget') + single('grades', 'grades', 'f_q_grades') + single('english', 'english', 'f_q_english')
+    + locationHtml() + single('mode', 'mode', 'f_q_mode') + single('time', 'time', 'f_q_time')
+    + `<label class="field field--wide"><span>${esc(t('f_email'))} <small>${esc(t('f_email_opt'))}</small></span><input name="email" type="email" autocomplete="email" dir="ltr" value="${esc(F.email)}"></label>`;
+}
+function majorsHtml() {
+  {
     // Several fields and several majors can be chosen; only one field is open at a time to keep the step short.
     const groups = C.majorGroups.map((g) => {
       const open = F.openGroup === g.id, count = C.majors.filter((m) => m.group === g.id && F.majors.includes(m.id)).length;
@@ -488,7 +511,10 @@ function stepHtml(n) {
     return `<fieldset class="q"><legend>${esc(t('f_q_majors'))}</legend><p class="hint">${esc(t('f_h_majors'))}</p>
       <div class="chips">${groups}${chip('notSure', 'yes', t('f_not_sure'), F.notSure)}</div></fieldset>${pickedRow}<div class="subs">${sub}</div>`;
   }
-  if (n === 3) {
+}
+// Kept for the sheet's lists and older drafts; not shown in the short form.
+function unisHtml() {
+  {
     const yn = `<fieldset class="q"><legend>${esc(t('f_q_unitarget'))}</legend><div class="chips">${chip('uniTarget', 'yes', t('f_yes'), F.uniTarget === 'yes')}${chip('uniTarget', 'no', t('f_no'), F.uniTarget === 'no')}</div></fieldset>`;
     if (F.uniTarget === 'no') return yn + `<p class="note">${icon('check', 18)} ${esc(t('f_uni_none'))}</p>`;
     if (F.uniTarget !== 'yes') return yn;
@@ -498,8 +524,9 @@ function stepHtml(n) {
     }).join('');
     return yn + `<p class="hint">${esc(t('f_h_unis'))}</p><label class="search">${icon('search', 18)}<input type="search" id="unisearch" placeholder="${esc(t('f_uni_search'))}" aria-label="${esc(t('f_uni_search'))}"></label><div class="subs">${byType}</div>`;
   }
-  if (n === 4) return single('budget', 'budget', 'f_q_budget') + single('intake', 'intake', 'f_q_intake') + single('recognition', 'recognition', 'f_q_recognition') + single('funding', 'funding', 'f_q_funding');
-  if (n === 5) {
+}
+function contactHtml() {
+  {
     const team = C.team.filter((m) => m.receives_leads !== false && String(m.receives_leads) !== 'false');
     const cons = team.length > 1 ? `<fieldset class="q"><legend>${esc(t('f_q_consultant'))}</legend><div class="chips">${chip('consultant', 'any', lang === 'ar' ? 'أي مستشار' : 'Anyone', F.consultant === 'any' || !F.consultant)}${team.map((m) => chip('consultant', m.id, L(m, 'name'), F.consultant === m.id)).join('')}</div></fieldset>` : '';
     return `<fieldset class="q"><legend>${esc(t('f_q_contact'))}</legend>
@@ -509,18 +536,17 @@ function stepHtml(n) {
         <label class="field"><span>${esc(t('f_phone'))}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="${esc(phonePh())}" value="${esc(F.phone)}" required></label>
         <label class="check"><input type="checkbox" name="waSame" ${F.waSame ? 'checked' : ''}><span>${esc(t('f_wa_same'))}</span></label>
         ${F.waSame ? '' : `<label class="field"><span>${esc(t('f_whatsapp'))}</span><input name="whatsapp" type="tel" inputmode="tel" dir="ltr" value="${esc(F.whatsapp)}"></label>`}
-        <label class="field"><span>${esc(t('f_email'))} <small>${esc(t('f_email_opt'))}</small></span><input name="email" type="email" autocomplete="email" dir="ltr" value="${esc(F.email)}"></label>
         <label class="hp" aria-hidden="true">Website<input name="hp" tabindex="-1" autocomplete="off"></label>
       </div></fieldset>
-      ${locationHtml()}${single('mode', 'mode', 'f_q_mode')}${single('time', 'time', 'f_q_time')}${cons}
+      ${cons}
       <label class="check check--consent"><input type="checkbox" name="consent" ${F.consent ? 'checked' : ''}><span>${esc(t('f_consent'))} <button type="button" class="linkbtn" data-privacy>${esc(t('f_privacy_link'))}</button>.</span></label>`;
   }
-  return '';
 }
 
 function renderForm(focus = false) {
   const form = $('#leadform'); if (!form) return;
-  if (F.step >= STEP_COUNT) return;
+  if (F.step === EXTRA) { renderExtras(focus); return; }
+  if (F.step > EXTRA) return;
   const chosen = F.consultant && F.consultant !== 'any' ? C.team.find((m) => m.id === F.consultant) : null;
   const banner = chosen ? `<p class="chosen">${icon('team', 16)}<span>${esc(t('f_your_consultant'))} <b>${esc(L(chosen, 'name'))}</b></span><a href="#team" class="linkbtn">${esc(t('f_change'))}</a></p>` : '';
   form.innerHTML = `${banner}<div class="step" data-step="${F.step}">${stepHtml(F.step)}</div>
@@ -539,6 +565,7 @@ function onFormClick(e) {
   const b = e.target.closest('button'); if (!b) return;
   if (!b.hasAttribute('data-next')) showErr('');
   if (b.hasAttribute('data-privacy')) { openPrivacy(); return; }
+  if (b.hasAttribute('data-skip')) { finish(false); scrollToForm(); return; }
   if (b.hasAttribute('data-back')) { F.step = Math.max(0, F.step - 1); save(); renderForm(true); scrollToForm(); return; }
   if (b.hasAttribute('data-next') && b.type === 'button') { next(); return; }
   if (b.dataset.group) {
@@ -615,19 +642,13 @@ function validate() {
   const need = (...ks) => ks.every((k) => F[k]);
   const s = F.step;
   if (s === 0 && !need('who', 'stage')) return t('f_err_pick');
-  if (s === 0 && needsSystem() && !F.system) return t('f_err_pick');
-  if (s === 1 && !need('degree', 'grades', 'english')) return t('f_err_pick');
-  if (s === 2 && !F.notSure && !F.majors.length) return F.groups.length ? t('f_err_majors') : t('f_err_majors');
-  if (s === 3 && !F.uniTarget) return t('f_err_pick');
-  if (s === 3 && F.uniTarget === 'yes' && !F.unis.length) return t('f_err_unis');
-  if (s === 4 && !need('budget', 'intake', 'recognition')) return t('f_err_pick');
-  if (s === 5) {
+  if (s === 1) {
     if (F.name.trim().length < 2) return t('f_err_name');
     if (!normPhone(F.phone)) return t('f_err_phone');
     if (!F.waSame && F.whatsapp && !normPhone(F.whatsapp)) return t('f_err_phone');
-    if (F.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.trim())) return t('f_err_email');
     if (!F.consent) return t('f_err_consent');
   }
+  if (s === EXTRA && F.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.trim())) return t('f_err_email');
   return '';
 }
 function showErr(msg) { const el = $('#ferr'); if (el) el.textContent = msg; }
@@ -661,6 +682,7 @@ function waText(id) {
   if (lb.majors) lines.push(`${lang === 'ar' ? 'التخصص' : 'Major'}: ${lb.majors}`);
   if (lb.universities) lines.push(`${lang === 'ar' ? 'الجامعات' : 'Universities'}: ${lb.universities}`);
   if (F.intake) lines.push(`${lang === 'ar' ? 'موعد البدء' : 'Start'}: ${lb.intake}`);
+  lines.push(`${t('wa_code')}: ${sourceCode()}`);
   return lines.join('\n');
 }
 function waLink(id, number) {
@@ -668,65 +690,132 @@ function waLink(id, number) {
   return n ? `https://wa.me/${n}?text=${encodeURIComponent(waText(id))}` : '';
 }
 
-let sending = false;
+let sending = false, lastResult = null;
+const buildPayload = () => ({
+  lead_id: leadId, lang, who: F.who, stage: F.stage, curriculum: needsSystem() ? F.system : '', degree: F.degree, grades: F.grades, english: F.english,
+  major_groups: F.groups, majors: F.notSure ? ['not_sure'] : F.majors, uni_target: F.uniTarget, universities: F.unis,
+  budget: F.budget, intake: F.intake, recognition: F.recognition, funding: F.funding,
+  full_name: F.name.trim(), student_name: F.studentName.trim(), phone: F.sentPhone || normPhone(F.phone), whatsapp: F.sentWa || (F.waSame ? normPhone(F.phone) : normPhone(F.whatsapp)),
+  email: F.email.trim(), city: F.city, country: F.country, city_detail: F.city === 'other' || F.country === 'other' ? String(F.cityOther || '').trim() : '', consult_mode: F.mode, best_time: F.time, preferred_consultant: F.consultant || 'any',
+  consent: true, consent_at: F.consentAt || new Date().toISOString(), hp: F.hp,
+  device: isMobile() ? 'mobile' : 'desktop', user_agent: navigator.userAgent.slice(0, 180),
+  labels: labelsFor('ar'), labels_en: labelsFor('en'), source_code: sourceCode(), ...TRACK
+});
+async function post(payload) {
+  if (!API) return { ok: true, preview: true };
+  try {
+    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 20000);
+    const res = await fetch(API, { method: 'POST', body: JSON.stringify(payload), signal: ctrl.signal });
+    clearTimeout(tm);
+    return await res.json();
+  } catch (_) { return { ok: false }; }
+}
+
 async function submit(e) {
   e.preventDefault();
   if (sending) return;
+  if (F.step === EXTRA) { sendExtras(); return; }
   if (F.step !== STEP_COUNT - 1) { next(); return; }
   const err = validate(); if (err) { showErr(err); return; }
   const btn = $('[data-next]'); btn.disabled = true; btn.textContent = t('f_sending');
   sending = true;
   leadId = leadId || makeId();
-  const payload = {
-    lead_id: leadId, lang, who: F.who, stage: F.stage, curriculum: needsSystem() ? F.system : '', degree: F.degree, grades: F.grades, english: F.english,
-    major_groups: F.groups, majors: F.notSure ? ['not_sure'] : F.majors, uni_target: F.uniTarget, universities: F.unis,
-    budget: F.budget, intake: F.intake, recognition: F.recognition, funding: F.funding,
-    full_name: F.name.trim(), student_name: F.studentName.trim(), phone: normPhone(F.phone), whatsapp: F.waSame ? normPhone(F.phone) : normPhone(F.whatsapp),
-    email: F.email.trim(), city: F.city, country: F.country, city_detail: F.city === 'other' || F.country === 'other' ? String(F.cityOther || '').trim() : '', consult_mode: F.mode, best_time: F.time, preferred_consultant: F.consultant || 'any',
-    consent: true, consent_at: new Date().toISOString(), hp: F.hp,
-    device: isMobile() ? 'mobile' : 'desktop', user_agent: navigator.userAgent.slice(0, 180),
-    labels: labelsFor('ar'), labels_en: labelsFor('en'), ...TRACK
-  };
-  let result = { ok: false, preview: !API };
-  if (API) {
-    try {
-      const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 20000);
-      const res = await fetch(API, { method: 'POST', body: JSON.stringify(payload), signal: ctrl.signal });
-      clearTimeout(tm);
-      result = await res.json();
-    } catch (_) { result = { ok: false }; }
-  } else result = { ok: true, preview: true };
+  F.consentAt = new Date().toISOString();
+  // The numbers are fixed as sent: a country picked later in the details must not re-read a local number,
+  // or the update would no longer match the saved lead.
+  F.sentPhone = ''; F.sentWa = '';
+  const first = buildPayload();
+  const result = await post(first);
+  if (result.ok) { F.sentPhone = first.phone; F.sentWa = first.whatsapp; }
   sending = false;
   if (result.ok) {
     track('Lead');
-    F.step = STEP_COUNT; save();
-    renderSuccess(result);
+    lastResult = result;
+    // The lead is saved. Drafts are cleared; the answers stay in memory for the optional details.
     store.del('rihla_form'); store.del('rihla_contact', sessionStorage);
-    Object.assign(F, BLANK_F(), { step: STEP_COUNT }); leadId = '';
+    F.step = EXTRA;
+    renderForm(true); scrollToForm();
   } else {
     btn.disabled = false; btn.innerHTML = esc(t('f_submit')) + icon('arrow', 18);
     const link = waLink(leadId);
-    $('#ferr').innerHTML = `${esc(t('err_send'))} ${link ? `<a class="btn btn--gold btn--sm" href="${link}" target="_blank" rel="noopener">${icon('wa', 16)}${esc(t('ok_wa'))}</a>` : ''}`;
+    $('#ferr').innerHTML = `${esc(t('err_send'))} ${link ? `<a class="btn btn--gold btn--sm" href="${link}" target="_blank" rel="noopener" data-wa-click>${icon('wa', 16)}${esc(t('ok_wa'))}</a>` : ''}`;
   }
 }
 
-function renderSuccess(result) {
+function successHead(result) {
   const id = result.id || leadId;
-  const lb = labelsFor(lang);
-  const rows = [[t('f_q_majors'), lb.majors], [lang === 'ar' ? 'الجامعات' : 'Universities', lb.universities || lb.uni_target], [t('f_q_intake'), lb.intake], [t('f_q_degree'), lb.degree], [t('f_q_mode'), lb.consult_mode]].filter((r) => r[1]);
-  const booking = C.settings.booking_url;
-  $('#fprog').style.width = '100%';
-  $('#steplabel').textContent = '';
-  $('#leadform').innerHTML = `<div class="success">
+  return `<div class="success success--top">
     <span class="success__badge">${icon('check', 34)}</span>
     <h3>${esc(t('ok_title', { name: F.name.split(' ')[0] }))}</h3>
     <p>${esc(t('ok_body', { id, hours: C.settings.response_promise_hours || '24' }))}</p>
     ${result.preview ? `<p class="note note--warn">${esc(t('ok_preview'))}</p>` : ''}
+  </div>`;
+}
+function renderExtras(focus = false) {
+  const form = $('#leadform'); if (!form) return;
+  $('#fprog').style.width = '100%';
+  $('#steplabel').textContent = '';
+  form.innerHTML = `${successHead(lastResult || {})}<div class="step step--extras" data-step="extra">${extrasHtml()}</div>
+    <p class="ferr" id="ferr" role="alert"></p>
+    <div class="fnav">
+      <button type="button" class="btn btn--ghost" data-skip>${esc(t('x_skip'))}</button>
+      <button type="submit" class="btn btn--gold" data-next>${esc(t('x_send'))}${icon('arrow', 18)}</button>
+    </div>`;
+  if (focus) { const h = form.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+}
+const answeredExtras = () => ['system', 'degree', 'grades', 'english', 'budget', 'intake', 'country', 'mode', 'time', 'email'].some((k) => F[k]) || F.majors.length || F.notSure;
+async function sendExtras() {
+  const err = validate(); if (err) { showErr(err); return; }
+  if (!answeredExtras()) { finish(false); return; }
+  const btn = $('[data-next]'); btn.disabled = true; btn.textContent = t('f_sending');
+  sending = true;
+  const r = await post(Object.assign(buildPayload(), { update: true }));
+  sending = false;
+  track('Details');
+  finish(!!r.ok);
+}
+function finish(saved) {
+  const result = lastResult || {};
+  F.step = DONE;
+  renderSuccess(result, saved);
+  Object.assign(F, BLANK_F(), { step: DONE }); leadId = ''; lastResult = null;
+}
+
+// Short code for where the visitor came from, added to every WhatsApp message (e.g. "IG", "SC-sep2027", "TT-ahmad").
+const SRC_CODES = { instagram: 'IG', ig: 'IG', snapchat: 'SC', snap: 'SC', tiktok: 'TT', facebook: 'FB', fb: 'FB', telegram: 'TG', youtube: 'YT', google: 'GG', x: 'X', twitter: 'X', whatsapp: 'WA', school: 'SCH', linktree: 'LT', email: 'EM', qr: 'QR' };
+const REF_HOSTS = [['instagram', 'IG'], ['snapchat', 'SC'], ['tiktok', 'TT'], ['facebook', 'FB'], ['t.me', 'TG'], ['telegram', 'TG'], ['youtube', 'YT'], ['google', 'GG'], ['linktr.ee', 'LT'], ['x.com', 'X'], ['t.co', 'X']];
+function sourceCode() {
+  const src = String(TRACK.utm_source || '').toLowerCase().trim();
+  let code = src ? (SRC_CODES[src] || src.replace(/[^a-z0-9]/g, '').slice(0, 6).toUpperCase()) : '';
+  if (!code && TRACK.referrer) { const hit = REF_HOSTS.find(([h]) => TRACK.referrer.includes(h)); if (hit) code = hit[1]; }
+  code = code || 'WEB';
+  const tail = [TRACK.utm_campaign, TRACK.ref].map((x) => String(x || '').replace(/[^\w-]/g, '').slice(0, 20)).filter(Boolean).join('-');
+  return tail ? `${code}-${tail}` : code;
+}
+function quickWaLink() {
+  const n = String(C.settings.whatsapp_number || '').replace(/\D/g, '');
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(`${t('wa_intro')}\n\n${t('wa_code')}: ${sourceCode()}`)}` : '';
+}
+function waFloatHtml() {
+  const link = quickWaLink(); if (!link) return '';
+  return `<a class="wa-float" href="${link}" target="_blank" rel="noopener" data-wa-click aria-label="${esc(t('wa_float'))}" title="${esc(t('wa_float'))}">${icon('wa', 28)}<span>${esc(t('wa_float'))}</span></a>`;
+}
+
+function renderSuccess(result, saved = false) {
+  const id = result.id || leadId;
+  const lb = labelsFor(lang);
+  const rows = [[t('f_q_majors'), F.majors.length || F.notSure ? lb.majors : ''], [t('f_q_intake'), lb.intake], [t('f_q_degree'), lb.degree], [t('f_q_mode'), lb.consult_mode]].filter((r) => r[1]);
+  const booking = C.settings.booking_url;
+  const wa = waLink(id, result.whatsapp);
+  $('#fprog').style.width = '100%';
+  $('#steplabel').textContent = '';
+  $('#leadform').innerHTML = `${successHead(result)}<div class="success">
+    ${saved ? `<p class="note">${icon('check', 18)} ${esc(t('x_saved'))}</p>` : ''}
     <div class="success__cta">
       ${booking ? `<a class="btn btn--gold btn--lg" href="${esc(booking)}" target="_blank" rel="noopener">${icon('cal', 20)}${esc(t('ok_book'))}</a>` : ''}
-      ${waLink(id, result.whatsapp) ? `<a class="btn ${booking ? 'btn--ghost' : 'btn--gold'} btn--lg" href="${waLink(id, result.whatsapp)}" target="_blank" rel="noopener">${icon('wa', 20)}${esc(t('ok_wa'))}</a>` : ''}
+      ${wa ? `<a class="btn ${booking ? 'btn--ghost' : 'btn--gold'} btn--lg" href="${wa}" target="_blank" rel="noopener" data-wa-click>${icon('wa', 20)}${esc(t('ok_wa'))}</a>` : ''}
     </div>
-    <div class="summary"><p class="mini">${esc(t('ok_summary'))}</p><dl>${rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>
+    ${rows.length ? `<div class="summary"><p class="mini">${esc(t('ok_summary'))}</p><dl>${rows.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>` : ''}
   </div>`;
   if (world) world.morph('cap', sceneOpts(SCENES.find((s) => s.id === 's6')));
 }
@@ -747,15 +836,33 @@ function startPixels() {
   const s = C.settings;
   if (s.ga4_id) { loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(s.ga4_id)); window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', s.ga4_id); }
   if (s.meta_pixel_id) { /* eslint-disable */ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); window.fbq('set', 'autoConfig', false, s.meta_pixel_id); window.fbq('init', s.meta_pixel_id); window.fbq('track', 'PageView'); }
+  if (s.tiktok_pixel_id) {
+    /* eslint-disable */ !function (w, d, t) { w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || []; ttq.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie', 'holdConsent', 'revokeConsent', 'grantConsent']; ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); }; }; for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]); ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e; }; ttq.load = function (e, n) { var r = 'https://analytics.tiktok.com/i18n/pixel/events.js'; ttq._i = ttq._i || {}; ttq._i[e] = []; ttq._i[e]._u = r; ttq._t = ttq._t || {}; ttq._t[e] = +new Date(); ttq._o = ttq._o || {}; ttq._o[e] = n || {}; var o = d.createElement('script'); o.type = 'text/javascript'; o.async = !0; o.src = r + '?sdkid=' + e + '&lib=' + t; var a = d.getElementsByTagName('script')[0]; a.parentNode.insertBefore(o, a); }; ttq.load(s.tiktok_pixel_id); ttq.page(); }(window, document, 'ttq'); /* eslint-enable */
+  }
   if (s.snap_pixel_id) { (function(e,t,n){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[];var s='script';var r=t.createElement(s);r.async=!0;r.src=n;var u=t.getElementsByTagName(s)[0];u.parentNode.insertBefore(r,u);})(window,document,'https://sc-static.net/scevent.min.js'); window.snaptr('init', s.snap_pixel_id); window.snaptr('track', 'PAGE_VIEW'); }
 }
+// One site event, named the way each ad platform expects it. Lead = form sent, Contact = WhatsApp tap,
+// Details = the optional answers after the form, select_consultant = a consultant picked in the team section.
+const EVENTS = {
+  Lead: { ga: 'generate_lead', meta: ['track', 'Lead'], snap: 'SIGN_UP', tt: 'SubmitForm' },
+  Contact: { ga: 'contact_whatsapp', meta: ['track', 'Contact'], snap: 'CUSTOM_EVENT_1', tt: 'Contact' },
+  Details: { ga: 'lead_details', meta: ['trackCustom', 'LeadDetails'], snap: 'CUSTOM_EVENT_2', tt: 'CompleteRegistration' },
+  select_consultant: { ga: 'select_consultant', meta: ['trackCustom', 'SelectConsultant'] }
+};
 function track(ev) {
   if (!pixelsOn) return;
-  try { if (window.gtag) window.gtag('event', 'generate_lead'); if (window.fbq) window.fbq('track', ev); if (window.snaptr) window.snaptr('track', 'SIGN_UP'); } catch (_) { /* ignore */ }
+  const e = EVENTS[ev]; if (!e) return;
+  const src = { source_code: sourceCode() };
+  try {
+    if (window.gtag && e.ga) window.gtag('event', e.ga, src);
+    if (window.fbq && e.meta) window.fbq(e.meta[0], e.meta[1], src);
+    if (window.snaptr && e.snap) window.snaptr('track', e.snap);
+    if (window.ttq && e.tt) window.ttq.track(e.tt, src);
+  } catch (_) { /* ignore */ }
 }
 function consentBar() {
   const s = C.settings; const el = $('#consent');
-  if (!(s.ga4_id || s.meta_pixel_id || s.snap_pixel_id)) { el.hidden = true; return; }
+  if (!(s.ga4_id || s.meta_pixel_id || s.snap_pixel_id || s.tiktok_pixel_id)) { el.hidden = true; return; }
   const v = store.get('rihla_consent');
   if (v === 'yes') { startPixels(); el.hidden = true; return; }
   if (v === 'no') { el.hidden = true; return; }
@@ -832,6 +939,9 @@ function syncScene(force = false) {
     // Also hidden while a section's own booking button is on screen, so two identical buttons never stack.
     const ownCta = [...document.querySelectorAll('#main a.btn--gold[href="#start"]')].some((b) => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < vh - 70; });
     cta.classList.toggle('show', !ownCta && hero.getBoundingClientRect().bottom < vh * 0.8 && form.getBoundingClientRect().top > vh * 0.9);
+    // The WhatsApp bubble steps aside on phones while the form is on screen, so it never covers a field.
+    const waf = $('.wa-float'), fr = form.getBoundingClientRect();
+    if (waf) waf.classList.toggle('is-off', isMobile() && fr.top < vh * 0.9 && fr.bottom > 0);
   }
 }
 // Scroll sync runs on plain timers (not animation frames), so it stays right even while the tab is in the background.
@@ -858,7 +968,7 @@ function setupScroll() {
 function render() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.title = lang === 'ar' ? 'الدراسة في ماليزيا · مستشارو Pioneer في الرياض' : 'Study in Malaysia · Pioneer consultants in Riyadh';
+  document.title = lang === 'ar' ? 'Pioneer للخدمات التعليمية · الدراسة في ماليزيا' : 'Pioneer Education Services · Study in Malaysia';
   $('#site-header').innerHTML = header();
   $('#rail').innerHTML = rail();
   $('#rail').setAttribute('aria-label', lang === 'ar' ? 'محطات الرحلة' : 'Journey stops');
@@ -869,8 +979,9 @@ function render() {
   if (firstType) $('#typepanel').innerHTML = typePanel(firstType.id);
   sizeCylinder();
   layoutReviews(); bindReviews(); autoReviews();
-  if (F.step >= STEP_COUNT) F.step = 0;
+  if (F.step > EXTRA) F.step = 0;
   renderForm();
+  $('#wa-float').innerHTML = waFloatHtml();
   setupScroll();
   consentBar();
 }
@@ -889,6 +1000,7 @@ function bind() {
       syncScene(true);
       return;
     }
+    if (e.target.closest('[data-wa-click]')) track('Contact');
     const pick = e.target.closest('[data-pick]');
     if (pick) {
       F.consultant = pick.dataset.pick; save(); refreshTeam();
