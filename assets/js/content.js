@@ -93,9 +93,14 @@ window.RIHLA_DEFAULTS = {
     s5_title: { ar: 'أربعة أنواع من الجامعات… أحدها يناسبك.', en: 'Four kinds of university… one of them is yours.' },
     s5_body: { ar: 'أغلب البرامج تُدرَّس باللغة الإنجليزية، وهي معتمدة من هيئة المؤهلات الماليزية (MQA). اضغط على النوع لترى الفرق.', en: 'Most programmes are taught in English and accredited by the Malaysian Qualifications Agency (MQA). Tap a type to see the difference.' },
     s5_f1n: { ar: '56', en: '56th' }, s5_f1: { ar: 'ترتيب جامعة مالايا عالميًا في تصنيف QS لعام 2027', en: "Universiti Malaya's world ranking in QS 2027" },
-    s5_f2n: { ar: '~$6,000', en: '~$6,000' }, s5_f2: { ar: 'متوسط الرسوم السنوية للبكالوريوس في الجامعات الحكومية (الخاصة أعلى)', en: 'average yearly bachelor tuition at public universities (private ones cost more)' },
+    s5_f2n: { ar: '$3,400', en: '$3,400' }, s5_f2: { ar: 'تبدأ منها رسوم البكالوريوس السنوية في الجامعات الحكومية', en: 'is where yearly bachelor tuition starts at public universities' },
     s5_f3n: { ar: '12', en: '12' }, s5_f3: { ar: 'شهرًا من تصريح Graduate Pass للعمل بعد التخرج (بشروط)', en: 'months of Graduate Pass after you graduate (conditions apply)' },
     s5_examples: { ar: 'جامعات نتعامل معها', en: 'Universities we work with' },
+    s5_rank_t: { ar: 'أقوى الجامعات بالأرقام', en: 'The strongest, by the numbers' },
+    s5_rank_world: { ar: 'عالميًا', en: 'in the world' }, s5_rank_asia: { ar: 'في آسيا', en: 'in Asia' },
+    s5_rank_top: { ar: 'ضمن أفضل', en: 'top' },
+    s5_rank_parent: { ar: 'تصنيف الجامعة الأم', en: 'home university ranking' },
+    s5_rank_src: { ar: 'المصدر: QS World University Rankings 2027 وQS Asia 2027 وQS by Subject 2026.', en: 'Source: QS World University Rankings 2027, QS Asia 2027 and QS by Subject 2026.' },
     s5_cost: { ar: 'التكلفة', en: 'Cost' }, s5_fit: { ar: 'تناسب', en: 'Best for' },
 
     s6_kicker: { ar: 'المحطة 06 · التخرج', en: 'Stop 06 · Graduation' },
@@ -227,40 +232,61 @@ window.RIHLA_DEFAULTS = {
   },
 
   /* Texts the code owns: the sheet cannot override these (company name and the verified figures). */
-  lockedTexts: ['brand', 'brand_sub', 'stat1_n', 'stat1_l', 'stat2_n', 'stat2_l', 'f_title', 'f_body'],
+  lockedTexts: ['brand', 'brand_sub', 'stat1_n', 'stat1_l', 'stat2_n', 'stat2_l', 'f_title', 'f_body', 's5_f2n', 's5_f2'],
 
   universityTypes: [
-    { id: 'public', ar: 'حكومية', en: 'Public', desc_ar: 'جامعات تملكها الدولة، وهي الأعلى تصنيفًا والأقل تكلفة، وشروط القبول فيها أعلى.', desc_en: 'State-owned, highest ranked and lowest cost, with higher entry requirements.', cost_ar: 'حوالي 3,500–5,500$ سنويًا', cost_en: 'about $3,500–5,500 a year', fit_ar: 'معدل 80% فأعلى، وميزانية محدودة', fit_en: '80%+ grades and a tighter budget' },
+    { id: 'public', ar: 'حكومية', en: 'Public', desc_ar: 'جامعات تملكها الدولة، وهي الأعلى تصنيفًا والأقل تكلفة، وشروط القبول فيها أعلى.', desc_en: 'State-owned, highest ranked and lowest cost, with higher entry requirements.', cost_ar: 'تبدأ من 3,400$ سنويًا', cost_en: 'from $3,400 a year', fit_ar: 'معدل 80% فأعلى، وميزانية محدودة', fit_en: '80%+ grades and a tighter budget' },
     { id: 'glc', ar: 'شبه حكومية', en: 'Government-linked', desc_ar: 'تملكها شركات حكومية كبرى مثل بتروناس وشركة الكهرباء الوطنية، وهي قريبة جدًا من سوق العمل.', desc_en: 'Owned by major state companies such as Petronas and the national power company, and close to industry.', cost_ar: 'متوسطة', cost_en: 'mid-range', fit_ar: 'الهندسة والتقنية والطاقة', fit_en: 'engineering, IT and energy' },
     { id: 'private', ar: 'خاصة', en: 'Private', desc_ar: 'خيارات واسعة، ومواعيد بدء متعددة خلال العام، وشروط قبول أكثر مرونة.', desc_en: 'Wide choice, several intakes a year and more flexible entry.', cost_ar: 'متوسطها حوالي 6,000$ سنويًا', cost_en: 'around $6,000 a year on average', fit_ar: 'معدل 70% فأعلى، والتخصصات التطبيقية', fit_en: '70%+ grades and practical majors' },
     { id: 'branch', ar: 'فروع جامعات أجنبية', en: 'Foreign branch campuses', desc_ar: 'جامعات بريطانية وأسترالية تمنح الشهادة نفسها التي تمنحها الجامعة الأم، وأنت تدرس في ماليزيا.', desc_en: 'British and Australian universities awarding the same degree as their home campus.', cost_ar: 'الأعلى، لكنها أقل بكثير من الدراسة في بلد الجامعة الأم', cost_en: 'the highest, yet far below studying in the home country', fit_ar: 'من يريد شهادة بريطانية أو أسترالية', fit_en: 'students who want a UK or Australian degree' }
   ],
 
+  /* qs: rankings from Ahmad's QS sheet (QS WUR 2027, QS Asia 2027, QS by Subject 2026). parent = the ranking belongs to
+     the home university of a branch campus. top = [subject ar, subject en, rank]. The code owns these fields; the sheet
+     can still hide a university or rename it. */
+  // The universities the sheet was first seeded with. If one of these is missing from the sheet, it was hidden there on purpose;
+  // any other university in this list is new and is added to the site even before the sheet has a row for it.
+  knownUniversities: ['utm', 'upm', 'ukm', 'usm', 'utp', 'mmu', 'uniten', 'unikl', 'taylors', 'sunway', 'ucsi', 'apu', 'inti', 'imu', 'mahsa', 'msu', 'lincoln', 'cucms', 'iukl', 'cityu', 'monash', 'nottingham', 'southampton', 'newcastle'],
   universities: [
-    { id: 'utm', short: 'UTM', name_en: 'Universiti Teknologi Malaysia', name_ar: 'الجامعة التكنولوجية الماليزية', type: 'public', badge_ar: 'وكيل ذهبي', badge_en: 'Gold Agent' },
-    { id: 'upm', short: 'UPM', name_en: 'Universiti Putra Malaysia', name_ar: 'جامعة بوترا ماليزيا', type: 'public' },
+    { id: 'um', short: 'UM', name_en: 'Universiti Malaya', name_ar: 'جامعة مالايا', type: 'public', qs: { world: '56' } },
+    { id: 'utm', short: 'UTM', name_en: 'Universiti Teknologi Malaysia', name_ar: 'الجامعة التكنولوجية الماليزية', type: 'public', badge_ar: 'وكيل ذهبي', badge_en: 'Gold Agent',
+      qs: { world: '158', asia: '25', top: [['هندسة البترول', 'Petroleum engineering', '36'], ['العمارة والتخطيط العمراني', 'Architecture & built environment', '50'], ['الهندسة الكهربائية والإلكترونية', 'Electrical & electronic engineering', '77'], ['الهندسة الكيميائية', 'Chemical engineering', '83'], ['الهندسة المدنية', 'Civil engineering', '51-100']] } },
     { id: 'ukm', short: 'UKM', name_en: 'Universiti Kebangsaan Malaysia', name_ar: 'الجامعة الوطنية الماليزية', type: 'public' },
+    { id: 'upm', short: 'UPM', name_en: 'Universiti Putra Malaysia', name_ar: 'جامعة بوترا ماليزيا', type: 'public' },
     { id: 'usm', short: 'USM', name_en: 'Universiti Sains Malaysia', name_ar: 'جامعة العلوم الماليزية', type: 'public' },
+    { id: 'iium', short: 'IIUM', name_en: 'International Islamic University Malaysia', name_ar: 'الجامعة الإسلامية العالمية بماليزيا', type: 'public' },
+    { id: 'uitm', short: 'UiTM', name_en: 'Universiti Teknologi MARA', name_ar: 'جامعة مارا التكنولوجية', type: 'public' },
     { id: 'utp', short: 'UTP', name_en: 'Universiti Teknologi PETRONAS', name_ar: 'جامعة بتروناس التكنولوجية', type: 'glc' },
     { id: 'mmu', short: 'MMU', name_en: 'Multimedia University', name_ar: 'جامعة الوسائط المتعددة', type: 'glc' },
-    { id: 'uniten', short: 'UNITEN', name_en: 'Universiti Tenaga Nasional', name_ar: 'جامعة تيناغا الوطنية', type: 'glc' },
+    { id: 'uniten', short: 'UNITEN', name_en: 'Universiti Tenaga Nasional', name_ar: 'جامعة تيناغا الوطنية', type: 'glc',
+      qs: { world: '518', asia: '142', top: [['الهندسة الكهربائية والإلكترونية', 'Electrical & electronic engineering', '301-350']] } },
     { id: 'unikl', short: 'UniKL', name_en: 'Universiti Kuala Lumpur', name_ar: 'جامعة كوالالمبور', type: 'glc' },
-    { id: 'taylors', short: "Taylor's", name_en: "Taylor's University", name_ar: 'جامعة تايلورز', type: 'private' },
-    { id: 'sunway', short: 'Sunway', name_en: 'Sunway University', name_ar: 'جامعة صنواي', type: 'private' },
+    { id: 'taylors', short: "Taylor's", name_en: "Taylor's University", name_ar: 'جامعة تايلورز', type: 'private',
+      qs: { world: '272', asia: '32', top: [['إدارة الضيافة والفندقة', 'Hospitality & leisure management', '26'], ['الفنون والتصميم', 'Art & design', '61'], ['التسويق', 'Marketing', '51-100'], ['إدارة الأعمال', 'Business & management', '144']] } },
+    { id: 'sunway', short: 'Sunway', name_en: 'Sunway University', name_ar: 'جامعة صنواي', type: 'private',
+      qs: { world: '354', asia: '47', top: [['إدارة الضيافة والفندقة', 'Hospitality & leisure management', '51-100'], ['إدارة الأعمال', 'Business & management', '201-250']] } },
+    { id: 'apu', short: 'APU', name_en: 'Asia Pacific University', name_ar: 'جامعة آسيا والمحيط الهادئ', type: 'private',
+      qs: { world: '528', asia: '139', top: [['هندسة البترول', 'Petroleum engineering', '101-150'], ['الفنون والتصميم', 'Art & design', '101-150'], ['إدارة الضيافة والفندقة', 'Hospitality & leisure management', '101-150']] } },
     { id: 'ucsi', short: 'UCSI', name_en: 'UCSI University', name_ar: 'جامعة UCSI', type: 'private' },
-    { id: 'apu', short: 'APU', name_en: 'Asia Pacific University', name_ar: 'جامعة آسيا والمحيط الهادئ', type: 'private' },
     { id: 'inti', short: 'INTI', name_en: 'INTI International University', name_ar: 'جامعة إنتي الدولية', type: 'private' },
     { id: 'imu', short: 'IMU', name_en: 'IMU University', name_ar: 'الجامعة الطبية الدولية', type: 'private' },
     { id: 'mahsa', short: 'MAHSA', name_en: 'MAHSA University', name_ar: 'جامعة ماهسا', type: 'private' },
     { id: 'msu', short: 'MSU', name_en: 'Management and Science University', name_ar: 'جامعة الإدارة والعلوم', type: 'private' },
-    { id: 'lincoln', short: 'Lincoln', name_en: 'Lincoln University College', name_ar: 'كلية لينكولن الجامعية', type: 'private' },
-    { id: 'cucms', short: 'CUCMS', name_en: 'University of Cyberjaya (CUCMS)', name_ar: 'جامعة سايبرجايا', type: 'private' },
-    { id: 'iukl', short: 'IUKL', name_en: 'Infrastructure University Kuala Lumpur', name_ar: 'جامعة البنية التحتية كوالالمبور', type: 'private' },
+    { id: 'lincoln', short: 'Lincoln', name_en: 'Lincoln University College', name_ar: 'كلية لينكولن الجامعية', type: 'private', qs: { world: '701-710', asia: '228' } },
+    { id: 'cucms', short: 'Cyberjaya', name_en: 'University of Cyberjaya', name_ar: 'جامعة سايبرجايا', type: 'private' },
+    { id: 'iukl', short: 'KLUST', name_en: 'Kuala Lumpur University of Science & Technology (KLUST)', name_ar: 'جامعة كوالالمبور للعلوم والتكنولوجيا', type: 'private' },
     { id: 'cityu', short: 'City U', name_en: 'City University Malaysia', name_ar: 'جامعة سيتي ماليزيا', type: 'private' },
-    { id: 'monash', short: 'Monash', name_en: 'Monash University Malaysia', name_ar: 'جامعة موناش ماليزيا', type: 'branch' },
-    { id: 'nottingham', short: 'Nottingham', name_en: 'University of Nottingham Malaysia', name_ar: 'جامعة نوتنغهام ماليزيا', type: 'branch' },
+    { id: 'monash', short: 'Monash', name_en: 'Monash University Malaysia', name_ar: 'جامعة موناش ماليزيا', type: 'branch',
+      qs: { world: '31', parent: true, top: [['الصيدلة', 'Pharmacy', '2'], ['هندسة التعدين', 'Mining engineering', '11'], ['التمريض', 'Nursing', '19'], ['الطب البشري', 'Medicine', '33'], ['الهندسة الكيميائية', 'Chemical engineering', '37'], ['علوم الحاسب', 'Computer science', '51']] } },
+    { id: 'nottingham', short: 'Nottingham', name_en: 'University of Nottingham Malaysia', name_ar: 'جامعة نوتنغهام ماليزيا', type: 'branch',
+      qs: { world: '97', parent: true, top: [['الصيدلة', 'Pharmacy', '8'], ['الهندسة الميكانيكية', 'Mechanical engineering', '66'], ['الطب البشري', 'Medicine', '83'], ['القانون', 'Law', '88'], ['الهندسة الكهربائية والإلكترونية', 'Electrical & electronic engineering', '97']] } },
     { id: 'southampton', short: 'Southampton', name_en: 'University of Southampton Malaysia', name_ar: 'جامعة ساوثهامبتون ماليزيا', type: 'branch' },
-    { id: 'newcastle', short: 'Newcastle', name_en: 'Newcastle University Medicine Malaysia', name_ar: 'جامعة نيوكاسل ماليزيا', type: 'branch' }
+    { id: 'heriotwatt', short: 'Heriot-Watt', name_en: 'Heriot-Watt University Malaysia', name_ar: 'جامعة هيريوت وات ماليزيا', type: 'branch' },
+    { id: 'xiamen', short: 'Xiamen', name_en: 'Xiamen University Malaysia', name_ar: 'جامعة شيامن ماليزيا', type: 'branch' },
+    { id: 'newcastle', short: 'Newcastle', name_en: 'Newcastle University Medicine Malaysia', name_ar: 'جامعة نيوكاسل ماليزيا', type: 'branch' },
+    { id: 'reading', short: 'Reading', name_en: 'University of Reading Malaysia', name_ar: 'جامعة ريدينغ ماليزيا', type: 'branch' },
+    { id: 'uow', short: 'UOW', name_en: 'University of Wollongong Malaysia', name_ar: 'جامعة ولونغونغ ماليزيا', type: 'branch' },
+    { id: 'swinburne', short: 'Swinburne', name_en: 'Swinburne University Sarawak', name_ar: 'جامعة سوينبرن ساراواك', type: 'branch' }
   ],
 
   majorGroups: [

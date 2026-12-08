@@ -1,5 +1,5 @@
 // Rihla Malaysia: page rendering, the scroll story, and the lead form.
-import { createWorld } from './world.js?v=20261208a';
+import { createWorld } from './world.js?v=20261208b';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -36,6 +36,17 @@ function mergeConfig(remote) {
   ['universityTypes', 'universities', 'majorGroups', 'majors', 'options', 'team', 'gallery', 'accepted', 'testimonials'].forEach((key) => {
     if (Array.isArray(remote[key])) next[key] = remote[key];
   });
+  // Universities: the rankings (qs) belong to the code; universities the sheet has never seen are added from the defaults.
+  // Prices per university type (cost_*) also come from the code, so the sheet's older figures do not come back.
+  if (Array.isArray(remote.universities)) {
+    const seen = new Set(remote.universities.map((u) => u.id));
+    next.universities = next.universities.map((u) => { const d = DEF.universities.find((x) => x.id === u.id); return d && d.qs ? Object.assign({}, u, { qs: d.qs }) : u; })
+      .concat(DEF.universities.filter((u) => !seen.has(u.id) && !(DEF.knownUniversities || []).includes(u.id)));
+    // Strongest first, in the order of content.js; universities only the sheet knows stay after them.
+    const rank = (id) => { const i = DEF.universities.findIndex((x) => x.id === id); return i === -1 ? 1e3 : i; };
+    next.universities = next.universities.map((u, i) => [u, i]).sort((a, b) => rank(a[0].id) - rank(b[0].id) || a[1] - b[1]).map(([u]) => u);
+  }
+  next.universityTypes = next.universityTypes.map((ty) => { const d = DEF.universityTypes.find((x) => x.id === ty.id); return d ? Object.assign({}, ty, { cost_ar: d.cost_ar, cost_en: d.cost_en }) : ty; });
   // Team rows from the sheet keep what the sheet has no column for (photo) from the defaults.
   next.team = next.team.map((m) => {
     const d = (DEF.team || []).find((x) => x.id === m.id) || {};
@@ -259,7 +270,21 @@ function typePanel(id) {
   const unis = C.universities.filter((u) => u.type === ty.id);
   return `<p>${esc(L(ty, 'desc'))}</p>
     <dl><div><dt>${esc(t('s5_cost'))}</dt><dd>${esc(L(ty, 'cost'))}</dd></div><div><dt>${esc(t('s5_fit'))}</dt><dd>${esc(L(ty, 'fit'))}</dd></div></dl>
-    ${unis.length ? `<p class="mini">${esc(t('s5_examples'))}</p><ul class="unis">${unis.map((u) => `<li>${esc(u.short)}${u.badge_ar ? `<em>${esc(L(u, 'badge'))}</em>` : ''}</li>`).join('')}</ul>` : ''}`;
+    ${unis.length ? `<p class="mini">${esc(t('s5_examples'))}</p><ul class="unis">${unis.map((u) => `<li>${esc(u.short)}${u.badge_ar ? `<em>${esc(L(u, 'badge'))}</em>` : ''}</li>`).join('')}</ul>` : ''}
+    ${rankCards(unis)}`;
+}
+// "51-100" reads as "top 100"; a plain number as "#36".
+const rankText = (r) => { const m = String(r).match(/^(\d+)\s*[-–]\s*(\d+)$/); return m ? `${t('s5_rank_top')} ${m[2]}` : `#${String(r).replace(/^=/, '')}`; };
+function rankCards(unis) {
+  const ranked = unis.filter((u) => u.qs && u.qs.world);
+  if (!ranked.length) return '';
+  const cards = ranked.map((u) => {
+    const q = u.qs, top = (q.top || []).slice(0, 4);
+    const head = `<b dir="ltr">${esc(rankText(q.world))}</b><span>${esc(t('s5_rank_world'))}${q.parent ? ` · ${esc(t('s5_rank_parent'))}` : ''}</span>${q.asia ? `<b dir="ltr">${esc(rankText(q.asia))}</b><span>${esc(t('s5_rank_asia'))}</span>` : ''}`;
+    const subs = top.map(([ar, en, r]) => `<li><em dir="ltr">${esc(rankText(r))}</em><span>${esc(lang === 'ar' ? ar : en)}</span></li>`).join('');
+    return `<li class="rank"><p class="rank__name">${esc(u.short)}<small>${esc(lang === 'ar' ? u.name_ar : u.name_en)}</small></p><p class="rank__head">${head}</p>${subs ? `<ul class="rank__subs">${subs}</ul>` : ''}</li>`;
+  }).join('');
+  return `<p class="mini">${esc(t('s5_rank_t'))}</p><ul class="ranks">${cards}</ul><p class="rank__src">${esc(t('s5_rank_src'))}</p>`;
 }
 function s6Html() {
   return sceneWrap('s6', `${kicker('s6_kicker')}<h2>${esc(t('s6_title'))}</h2><p>${esc(t('s6_body'))}</p><a class="btn btn--gold btn--lg" href="#start">${esc(t('s6_cta'))}${icon('arrow', 18)}</a>`);

@@ -428,3 +428,17 @@ html[lang="en"] .kicker { text-transform: uppercase; letter-spacing: .08em; font
 .wa-float { transition: opacity .3s, transform .3s var(--ease); }
 .wa-float.is-off { opacity: 0; pointer-events: none; transform: scale(.6); }
 @media (max-width: 860px) { .wa-float { bottom: 84px; inset-inline-end: 12px; padding: 11px; } }
+
+/* University rankings (QS) inside the university-type panel */
+.ranks { list-style: none; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.rank { padding: 12px 14px; border-radius: var(--r-s); border: 1px solid rgba(245, 185, 66, .28); background: linear-gradient(160deg, rgba(245, 185, 66, .08), rgba(255, 255, 255, .02)); }
+.rank__name { margin: 0 0 6px; font-family: 'Space Grotesk', var(--f-body); font-weight: 700; font-size: 16px; display: grid; }
+.rank__name small { font-family: var(--f-body); font-weight: 400; font-size: 12px; color: var(--faint); }
+.rank__head { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.rank__head b { font-family: 'Space Grotesk'; font-size: 22px; color: var(--gold-2); line-height: 1.1; }
+.rank__head span { font-size: 12.5px; color: var(--muted); }
+.rank__subs { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.rank__subs li { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink); }
+.rank__subs em { font-style: normal; font-family: 'Space Grotesk'; font-size: 12px; font-weight: 700; color: #1c1403; background: var(--gold); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.ranks { margin-top: 4px; }
+.rank__src { font-size: 11.5px; color: var(--faint); margin: 6px 0 0; }
