@@ -939,9 +939,10 @@ function syncScene(force = false) {
     // Also hidden while a section's own booking button is on screen, so two identical buttons never stack.
     const ownCta = [...document.querySelectorAll('#main a.btn--gold[href="#start"]')].some((b) => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < vh - 70; });
     cta.classList.toggle('show', !ownCta && hero.getBoundingClientRect().bottom < vh * 0.8 && form.getBoundingClientRect().top > vh * 0.9);
-    // The WhatsApp bubble steps aside on phones while the form is on screen, so it never covers a field.
+    // On phones the WhatsApp bubble waits until the hero is behind you and steps aside while the form is on screen,
+    // so it never covers the headline or a field.
     const waf = $('.wa-float'), fr = form.getBoundingClientRect();
-    if (waf) waf.classList.toggle('is-off', isMobile() && fr.top < vh * 0.9 && fr.bottom > 0);
+    if (waf) waf.classList.toggle('is-off', isMobile() && (hero.getBoundingClientRect().bottom > vh * 0.8 || (fr.top < vh * 0.9 && fr.bottom > 0)));
   }
 }
 // Scroll sync runs on plain timers (not animation frames), so it stays right even while the tab is in the background.
