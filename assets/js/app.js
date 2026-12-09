@@ -1,5 +1,5 @@
 // Rihla Malaysia: page rendering, the scroll story, and the lead form.
-import { createWorld } from './world.js?v=20261208b';
+import { createWorld } from './world.js?v=20261209a';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

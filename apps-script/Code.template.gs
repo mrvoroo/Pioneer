@@ -154,7 +154,13 @@ function doPost(e) {
         const prev = String(sh.getRange(at + 2, idx.phone).getValue()).replace(/\D/g, '');
         if (prev === phone) {
           // The optional details the visitor adds after sending the short form update the same row.
-          if (data.update) { updateLead_(ss, sh, idx, at + 2, data); return json_({ ok: true, id: id, updated: true }); }
+          if (data.update) {
+            const up = updateLead_(ss, sh, idx, at + 2, data);
+            lock.releaseLock(); released = true;
+            // A second email with everything the visitor added, and the WhatsApp message rebuilt with all the answers.
+            try { if (burst < 30 && MailApp.getRemainingDailyQuota() > 8) notifyUpdate_(ss, up.row, up.assigned, up.msg); } catch (err) { console.error('update notify failed', err); }
+            return json_({ ok: true, id: id, updated: true });
+          }
           return json_({ ok: true, id: id, duplicate: true });
         }
         id = makeId_();
@@ -210,7 +216,9 @@ function doPost(e) {
 
 // Writes the optional answers sent after the short form into the lead's existing row (empty answers never erase anything).
 function updateLead_(ss, sh, idx, rowNum, data) {
-  const lb = labels_(ss, data, 'ar'), scored = score_(data);
+  data.labels = labels_(ss, data, 'ar');
+  data.labels_en = labels_(ss, data, 'en');
+  const lb = data.labels, scored = score_(data);
   const set = {
     curriculum: lb.curriculum, degree: lb.degree, grades: lb.grades, english: lb.english,
     major_groups: lb.major_groups, majors: data.majors.length ? lb.majors : '',
@@ -221,7 +229,19 @@ function updateLead_(ss, sh, idx, rowNum, data) {
     raw_json: JSON.stringify(stripLabels_(data)).slice(0, 45000)
   };
   Object.keys(set).forEach((k) => { if (idx[k] && set[k] !== '' && set[k] !== undefined && set[k] !== null) sh.getRange(rowNum, idx[k]).setValue(safe_(set[k])); });
+  // The whole row as it is now, for the update email and the new WhatsApp message.
+  const vals = sh.getRange(rowNum, 1, 1, sh.getLastColumn()).getValues()[0];
+  const row = {}; Object.keys(idx).forEach((k) => { row[k] = vals[idx[k] - 1]; });
+  const team = readRows_(ss, 'Team');
+  const assigned = team.find((m) => m.name_ar && m.name_ar === row.assigned_to) || null;
+  const msg = buildWaMessage_(data, row, assigned);
+  row.wa_template = msg.key;
+  row.wa_url = waUrl_(row.whatsapp || row.phone, msg.text);
+  row.whatsapp_link = row.wa_url;
+  if (idx.wa_template) sh.getRange(rowNum, idx.wa_template).setValue(safe_(msg.key));
+  if (idx.whatsapp_link) sh.getRange(rowNum, idx.whatsapp_link).setValue(String(row.wa_url).slice(0, 40000));
   SpreadsheetApp.flush();
+  return { row: row, assigned: assigned, msg: msg };
 }
 
 // Shapes the incoming JSON: short strings, ids made of safe characters, lists as arrays of ids.
@@ -490,6 +510,18 @@ function notify_(ss, row, assigned, msg) {
   const html = emailShell_(flame + 'عميل جديد: ' + esc_(row.full_name), esc_(fmtDate_(row.created_at)) + (row.assigned_to ? ' · المستشار: ' + esc_(row.assigned_to) : ''), body, ss);
   const pdf = pdfOf_(emailShell_('بطاقة عميل: ' + esc_(row.full_name), esc_(fmtDate_(row.created_at)), leadCardHtml_(row, wa), null), 'عميل-' + row.lead_id);
   MailApp.sendEmail({ to: to.join(','), subject: flame + 'عميل جديد (' + row.score + '): ' + row.full_name + (row.majors ? ' · ' + row.majors : ''), htmlBody: html, attachments: [pdf], name: 'الدراسة في ماليزيا' });
+}
+
+// Sent when a lead adds the optional details after the short form: the full card and the rebuilt WhatsApp message.
+function notifyUpdate_(ss, row, assigned, msg) {
+  const to = recipients_(assigned);
+  if (!to.length) return;
+  const wa = row.wa_url || '';
+  const preview = msg ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td style="background:#e7f8ee;border:1px solid #c6ecd6;border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.7;color:#14532d;white-space:pre-wrap" dir="' + (row.lang === 'en' ? 'ltr' : 'rtl') + '">' +
+    '<div style="font-weight:bold;margin-bottom:6px">الرسالة الجاهزة بعد التحديث (تُفتح في واتساب عند الضغط على الزر):</div>' + esc_(msg.text).replace(/\n/g, '<br>') + '</td></tr></table>' : '';
+  const html = emailShell_('📝 تحديث: ' + esc_(row.full_name) + ' كمّل بياناته', 'رقم الطلب ' + esc_(row.lead_id) + (row.assigned_to ? ' · المستشار: ' + esc_(row.assigned_to) : ''), leadCardHtml_(row, wa) + preview, ss);
+  const pdf = pdfOf_(emailShell_('بطاقة عميل: ' + esc_(row.full_name), esc_(fmtDate_(row.created_at)), leadCardHtml_(row, wa), null), 'عميل-' + row.lead_id);
+  MailApp.sendEmail({ to: to.join(','), subject: '📝 تحديث (' + row.score + '): ' + row.full_name + ' كمّل بياناته' + (row.majors ? ' · ' + row.majors : ''), htmlBody: html, attachments: [pdf], name: 'الدراسة في ماليزيا' });
 }
 
 // Every lead not yet in a report, in one email with one PDF. Runs daily from the trigger, or from the menu.

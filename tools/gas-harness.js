@@ -136,11 +136,15 @@ const LH = () => ss.getSheetByName('Leads').data[0];
 const shortRow = () => ss.getSheetByName('Leads').data.find((r) => r[0] === 'SHORT1');
 ok(shortRow() && shortRow()[LH().indexOf('source_code')] === 'SC-dec', 'source_code not stored');
 const rowsBefore = ss.getSheetByName('Leads').data.length;
+const mailsBeforeUpdate = mails.length;
 const up = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, short, { update: true, intake: '2027_09', budget: '35_60', majors: ['eng_mech'], major_groups: ['eng'], email: 'a@b.co' })) } }).body);
 ok(up.ok && up.updated, 'details update failed: ' + JSON.stringify(up));
 ok(ss.getSheetByName('Leads').data.length === rowsBefore, 'details update added a row');
 ok(shortRow()[LH().indexOf('majors')] === 'هندسة ميكانيكية' && shortRow()[LH().indexOf('email')] === 'a@b.co' && shortRow()[LH().indexOf('intake')], 'details not written to the row');
 ok(shortRow()[LH().indexOf('full_name')] === 'سلمان', 'update changed the name');
+ok(mails.length === mailsBeforeUpdate + 1 && /تحديث/.test(mails[mails.length - 1].subject) && mails[mails.length - 1].htmlBody.includes('هندسة ميكانيكية'), 'no update email with the full details');
+const wl = decodeURIComponent(String(shortRow()[LH().indexOf('whatsapp_link')]));
+ok(wl.includes('هندسة ميكانيكية') && wl.includes('سبتمبر'), 'WhatsApp message not rebuilt with the details: ' + wl.slice(0, 200));
 const upOther = JSON.parse(api.doPost({ postData: { contents: JSON.stringify(Object.assign({}, short, { update: true, phone: '966533334444', whatsapp: '966533334444' })) } }).body);
 ok(upOther.ok && !upOther.updated, 'another phone could update someone else\'s lead');
 
