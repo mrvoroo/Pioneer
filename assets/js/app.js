@@ -1,5 +1,5 @@
 // Rihla Malaysia: page rendering, the scroll story, and the lead form.
-import { createWorld } from './world.js?v=20261209a';
+import { createWorld } from './world.js?v=20261209b';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -149,7 +149,7 @@ const ICONS = {
   question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/>'
 };
 const icon = (n, s = 20) => `<svg class="ic${n === 'arrow' ? ' ic--dir' : ''}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-const logo = () => '<img class="logo" src="assets/img/pioneer-mark.png" width="58" height="96" alt="" aria-hidden="true">';
+const logo = () => '<img class="logo" src="assets/img/pioneer-mark-white.png" width="56" height="96" alt="" aria-hidden="true">';
 
 /* ---------------- Tracking where the visitor came from ---------------- */
 const TRACK = (() => {
